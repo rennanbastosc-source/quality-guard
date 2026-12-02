@@ -1,0 +1,10 @@
+# Adicione ao pyproject.toml do projeto Python
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.pytest.ini_options]
+addopts = "--cov=src --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=95"

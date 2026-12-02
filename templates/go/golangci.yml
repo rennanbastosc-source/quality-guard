@@ -1,0 +1,11 @@
+# Adicione como .golangci.yml na raiz do projeto Go
+version: "2"
+linters:
+  enable:
+    - gocyclo
+    - cyclop
+  settings:
+    gocyclo:
+      min-complexity: 15
+    cyclop:
+      max-complexity: 15

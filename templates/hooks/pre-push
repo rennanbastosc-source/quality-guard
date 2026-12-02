@@ -1,0 +1,14 @@
+#!/bin/sh
+# Bloqueia push direto na branch principal (use branch + PR + GitHub Actions).
+# Instalação no repo: git config core.hooksPath .githooks
+# Escape de emergência: git push --no-verify
+set -eu
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  [ -n "${remote_ref:-}" ] || continue
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "Push direto em ${remote_ref#refs/heads/} bloqueado. Abra uma PR para rodar o GitHub Actions." >&2
+      exit 1 ;;
+  esac
+done

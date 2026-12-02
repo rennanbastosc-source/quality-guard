@@ -1,0 +1,4 @@
+# Adicione ao .rubocop.yml na raiz do projeto Ruby / Rails
+Metrics/CyclomaticComplexity:
+  Max: 15
+  Enabled: true
