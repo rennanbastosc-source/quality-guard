@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { parseLcov, parseUnifiedDiff } from '../templates/js-ts/scripts/check-diff-coverage.mjs';
 
 const SCRIPT = path.resolve('templates/js-ts/scripts/check-diff-coverage.mjs');
 
@@ -23,7 +24,7 @@ function makeTempRepo() {
     });
   git('init', '-b', 'main');
   mkdirSync(path.join(dir, 'src'), { recursive: true });
-  writeFileSync(path.join(dir, 'src/base.ts'), 'export const a = 1;\n');
+  writeFileSync(path.join(dir, 'src/base.ts'), 'export let count = 0;\n');
   git('add', '.');
   git('commit', '-m', 'init');
   git('checkout', '-b', 'feat/test');
@@ -49,55 +50,92 @@ test('passes when all added lines and branches are covered', () => {
     mkdirSync(path.join(dir, 'coverage'), { recursive: true });
     writeFileSync(
       path.join(dir, 'coverage/lcov.info'),
-      [
-        'SF:src/math.ts',
-        'DA:1,1',
-        'DA:2,2',
-        'BRDA:2,0,0,1',
-        'BRDA:2,0,1,1',
-        'end_of_record',
-      ].join('\n'),
+      ['SF:src/math.ts', 'DA:1,1', 'DA:2,2', 'BRDA:2,0,0,1', 'BRDA:2,0,1,1', 'end_of_record'].join(
+        '\n',
+      ),
     );
     const res = runChecker(dir, ['coverage/lcov.info', 'main', '--require-dirs=src']);
     assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /Diff coverage OK/);
   } finally {
     cleanup();
   }
 });
 
-test('fails on added line with 0 hits', () => {
-  const { dir, git, cleanup } = makeTempRepo();
+test('catches uncommitted working-tree edits and untracked files before commit', () => {
+  const { dir, cleanup } = makeTempRepo();
   try {
-    writeFileSync(path.join(dir, 'src/math.ts'), 'export const x = 1;\nexport const y = 2;\n');
-    git('add', '.');
-    git('commit', '-m', 'add math');
+    writeFileSync(path.join(dir, 'src/base.ts'), 'export let count = 0;\nexport const extra = 1;\n');
+    writeFileSync(path.join(dir, 'src/fresh.ts'), 'export const fresh = 42;\n');
+    writeFileSync(path.join(dir, 'src/blob.bin'), Buffer.from([0, 1, 2, 3]));
     mkdirSync(path.join(dir, 'coverage'), { recursive: true });
     writeFileSync(
       path.join(dir, 'coverage/lcov.info'),
-      ['SF:src/math.ts', 'DA:1,1', 'DA:2,0', 'end_of_record'].join('\n'),
+      ['SF:src/base.ts', 'DA:1,1', 'DA:2,0', 'end_of_record'].join('\n'),
     );
-    const res = runChecker(dir, ['coverage/lcov.info', 'main']);
+
+    const res = runChecker(dir, ['coverage/lcov.info', 'main', '--require-dirs=src']);
     assert.equal(res.status, 1);
-    assert.match(res.stderr, /src\/math\.ts:2/);
+    assert.match(res.stderr, /src\/base\.ts:2/);
+    assert.match(res.stderr, /src\/fresh\.ts — arquivo alterado ausente/);
   } finally {
     cleanup();
   }
 });
 
-test('fails on added line with unexercised BRDA branch', () => {
+test('handles lines starting with ++ and ++ <space> inside hunks without off-by-one', () => {
+  const sampleDiff = [
+    'diff --git a/src/inc.ts b/src/inc.ts',
+    '--- a/src/inc.ts',
+    '+++ b/src/inc.ts',
+    '@@ -1,0 +2,4 @@',
+    '+++count;',
+    '+++ count;',
+    '+---comment',
+    '+export const after = count;',
+  ].join('\n');
+
+  const added = parseUnifiedDiff(sampleDiff);
+  assert.deepEqual(added.get('src/inc.ts'), [2, 3, 4, 5]);
+
+  const { dir, cleanup } = makeTempRepo();
+  try {
+    writeFileSync(
+      path.join(dir, 'src/base.ts'),
+      'export let count = 0;\n++count;\n++ count;\nexport const after = count;\n',
+    );
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(
+      path.join(dir, 'coverage/lcov.info'),
+      ['SF:src/base.ts', 'DA:1,1', 'DA:2,0', 'DA:3,1', 'DA:4,0', 'end_of_record'].join('\n'),
+    );
+    const res = runChecker(dir, ['coverage/lcov.info', 'main']);
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /src\/base\.ts:2/);
+    assert.match(res.stderr, /src\/base\.ts:4/);
+    assert.doesNotMatch(res.stderr, /src\/base\.ts:3/);
+  } finally {
+    cleanup();
+  }
+});
+
+test('fails on added line with unexercised BRDA branch (0 or -)', () => {
   const { dir, git, cleanup } = makeTempRepo();
   try {
-    writeFileSync(path.join(dir, 'src/branch.ts'), 'export const f = (x: boolean) => (x ? 1 : 2);\n');
+    writeFileSync(
+      path.join(dir, 'src/branch.ts'),
+      'export const f = (x: boolean) => (x ? 1 : 2);\n',
+    );
     git('add', '.');
     git('commit', '-m', 'add branch');
     mkdirSync(path.join(dir, 'coverage'), { recursive: true });
     writeFileSync(
       path.join(dir, 'coverage/lcov.info'),
-      ['SF:src/branch.ts', 'DA:1,1', 'BRDA:1,0,0,1', 'BRDA:1,0,1,0', 'end_of_record'].join('\n'),
+      ['SF:src/branch.ts', 'DA:1,1', 'BRDA:1,0,0,1', 'BRDA:1,0,1,-', 'end_of_record'].join('\n'),
     );
     const res = runChecker(dir, ['coverage/lcov.info', 'main']);
     assert.equal(res.status, 1);
-    assert.match(res.stderr, /src\/branch\.ts:1.*branch/);
+    assert.match(res.stderr, /src\/branch\.ts:1.*1 branch/);
   } finally {
     cleanup();
   }
@@ -106,7 +144,10 @@ test('fails on added line with unexercised BRDA branch', () => {
 test('merges duplicate SF records using Math.max for DA and BRDA', () => {
   const { dir, git, cleanup } = makeTempRepo();
   try {
-    writeFileSync(path.join(dir, 'src/shared.ts'), 'export const f = (x: boolean) => (x ? 1 : 2);\n');
+    writeFileSync(
+      path.join(dir, 'src/shared.ts'),
+      'export const f = (x: boolean) => (x ? 1 : 2);\n',
+    );
     git('add', '.');
     git('commit', '-m', 'add shared');
     mkdirSync(path.join(dir, 'coverage'), { recursive: true });
@@ -127,6 +168,31 @@ test('merges duplicate SF records using Math.max for DA and BRDA', () => {
     );
     const res = runChecker(dir, ['coverage/lcov.info', 'main']);
     assert.equal(res.status, 0, res.stderr);
+  } finally {
+    cleanup();
+  }
+});
+
+test('rejects malformed LCOV DA and BRDA lines instead of silently treating NaN as covered', () => {
+  assert.throws(() => parseLcov('SF:src/a.ts\nDA:1,abc\nend_of_record'), /Linha LCOV DA inválida/);
+  assert.throws(() => parseLcov('SF:src/a.ts\nDA:0,1\nend_of_record'), /Linha LCOV DA inválida/);
+  assert.throws(() => parseLcov('SF:src/a.ts\nDA:1,-2\nend_of_record'), /Linha LCOV DA inválida/);
+  assert.throws(
+    () => parseLcov('SF:src/a.ts\nBRDA:1,0\nend_of_record'),
+    /Linha LCOV BRDA inválida/,
+  );
+  assert.throws(
+    () => parseLcov('SF:src/a.ts\nBRDA:1,0,0,oops\nend_of_record'),
+    /Linha LCOV BRDA inválida/,
+  );
+
+  const { dir, cleanup } = makeTempRepo();
+  try {
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(path.join(dir, 'coverage/lcov.info'), 'SF:src/base.ts\nDA:1,NaN\nend_of_record\n');
+    const res = runChecker(dir, ['coverage/lcov.info', 'main']);
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /Linha LCOV DA inválida/);
   } finally {
     cleanup();
   }
@@ -176,14 +242,18 @@ test('fails when required dir file is missing from lcov, unless excluded', () =>
   }
 });
 
-test('fails clearly when baseRef does not exist', () => {
+test('fails clearly when lcov file or baseRef does not exist', () => {
   const { dir, cleanup } = makeTempRepo();
   try {
+    const noLcov = runChecker(dir, ['coverage/missing.info', 'main']);
+    assert.equal(noLcov.status, 1);
+    assert.match(noLcov.stderr, /não encontrado/);
+
     mkdirSync(path.join(dir, 'coverage'), { recursive: true });
     writeFileSync(path.join(dir, 'coverage/lcov.info'), '');
-    const res = runChecker(dir, ['coverage/lcov.info', 'origin/nonexistent']);
-    assert.equal(res.status, 1);
-    assert.match(res.stderr, /não encontrada/);
+    const noBase = runChecker(dir, ['coverage/lcov.info', 'origin/nonexistent']);
+    assert.equal(noBase.status, 1);
+    assert.match(noBase.stderr, /não encontrada/);
   } finally {
     cleanup();
   }
