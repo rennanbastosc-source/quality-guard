@@ -1,0 +1,80 @@
+# Workflow reutilizável: instala dependências e roda o comando de qualidade do repo.
+# Em pull_request o checkout padrão já é o merge do PR com a base (refs/pull/N/merge),
+# e fetch-depth 0 deixa origin/<base> disponível para o diff-coverage.
+name: Quality
+
+on:
+  workflow_call:
+    inputs:
+      package-manager:
+        description: pnpm, npm ou bun
+        type: string
+        default: pnpm
+      node-version:
+        type: string
+        default: '22'
+      quality-command:
+        description: 'Comando único de qualidade (ex.: pnpm quality)'
+        type: string
+        required: true
+      env:
+        description: Variáveis não secretas, uma KEY=VALUE por linha
+        type: string
+        default: ''
+      coverage-artifact:
+        description: Caminho para publicar como artefato "coverage" (vazio = não publica)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Exportar env
+        if: inputs.env != ''
+        env:
+          EXTRA_ENV: ${{ inputs.env }}
+        run: printf '%s\n' "$EXTRA_ENV" >> "$GITHUB_ENV"
+
+      - if: inputs.package-manager == 'pnpm'
+        uses: pnpm/action-setup@v6
+
+      - if: inputs.package-manager == 'bun'
+        uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ inputs.package-manager != 'bun' && inputs.package-manager || '' }}
+
+      - name: Instalar dependências
+        env:
+          PM: ${{ inputs.package-manager }}
+        run: |
+          case "$PM" in
+            pnpm) pnpm install --frozen-lockfile ;;
+            npm) npm ci ;;
+            bun) bun install --frozen-lockfile ;;
+            *) echo "package-manager inválido: $PM" >&2; exit 1 ;;
+          esac
+
+      - name: Qualidade
+        env:
+          QUALITY_COMMAND: ${{ inputs.quality-command }}
+        run: bash -c "$QUALITY_COMMAND"
+
+      - if: always() && inputs.coverage-artifact != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: ${{ inputs.coverage-artifact }}
+          retention-days: 7

@@ -71,6 +71,24 @@ Copie as seções de `templates/python/pyproject.quality.toml` para o `pyproject
 
 Use `templates/go/golangci.yml` ou `templates/ruby/rubocop.yml` junto com o coverage nativo no CI.
 
+### 5. Workflow reutilizável (JS/TS)
+
+Em vez de copiar jobs, chame o workflow versionado. Ele faz checkout do merge do PR com a base (`fetch-depth: 0`), instala com lockfile congelado e roda o comando único de qualidade do repo:
+
+```yaml
+jobs:
+  quality:
+    uses: rennanbastosc-source/quality-guard/.github/workflows/quality.yml@v1
+    with:
+      package-manager: pnpm        # pnpm | npm | bun
+      quality-command: pnpm quality
+      coverage-artifact: coverage/ # opcional
+      env: |                       # opcional, só valores não secretos
+        TZ=America/Sao_Paulo
+```
+
+O check aparece como `<job do caller> / Quality` (no exemplo, `quality / Quality`); use esse nome nos required checks do ruleset.
+
 ## Testes do próprio template
 
 ```sh
