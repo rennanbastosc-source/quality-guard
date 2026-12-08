@@ -1,0 +1,43 @@
+filters:
+  and:
+    - file.inFolder("70-Todos")
+    - type == "todo"
+properties:
+  note.priority:
+    displayName: Prioridade
+  note.due:
+    displayName: Prazo
+  note.origin:
+    displayName: Origem
+views:
+  - type: kanban
+    name: Quadro
+    groupBy:
+      property: status
+      direction: ASC
+    groupOrder:
+      - aberto
+      - fazendo
+      - bloqueado
+      - feito
+    order:
+      - file.name
+      - priority
+      - due
+  - type: table
+    name: Pendentes por prioridade
+    filters:
+      and:
+        - status != "feito"
+        - status != "descartado"
+    groupBy:
+      property: priority
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - due
+      - origin
+    sort:
+      - property: due
+        direction: ASC
