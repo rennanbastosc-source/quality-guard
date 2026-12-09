@@ -46,18 +46,21 @@ QG=~/Documents/github/quality-guard
 
 Para usar a skill genérica, copie `SKILL.md` para a pasta de skills que o seu agente lê (Antigravity, Claude Code e Codex leem `~/.agents/skills`).
 
-Antes, confira o destino: se `~/.agents/skills/quality-guard/SKILL.md` já existir (uma cópia adaptada a um projeto, um clone antigo deste repo ou um link), não sobrescreva sem saber o que é. As duas skills têm o mesmo nome e o agente carrega uma só. O comando abaixo só copia quando o destino está livre, e funciona em Linux, macOS e no Git Bash do Windows:
+Antes, confira o destino: se `~/.agents/skills/quality-guard/SKILL.md` já existir (uma cópia adaptada a um projeto, um clone antigo deste repo ou um link), não sobrescreva sem saber o que é. As duas skills têm o mesmo nome e o agente carrega uma só. O bloco abaixo define o próprio `QG` (ajuste o caminho), não apaga nada e só copia quando o clone existe e o destino está livre. Funciona em Linux, macOS e no Git Bash do Windows:
 
 ```sh
+QG=~/Documents/github/quality-guard   # ajuste para o caminho do seu clone
 D=~/.agents/skills/quality-guard
-if [ -e "$D/SKILL.md" ] || [ -L "$D/SKILL.md" ]; then
+if [ ! -f "$QG/SKILL.md" ]; then
+  echo "Não achei $QG/SKILL.md: ajuste QG para o caminho do clone."
+elif [ -e "$D/SKILL.md" ] || [ -L "$D/SKILL.md" ]; then
   echo "Já existe $D/SKILL.md: confira o que é antes de substituir."
 else
   mkdir -p "$D" && cp "$QG/SKILL.md" "$D/SKILL.md"
 fi
 ```
 
-A cópia não acompanha o clone: depois de um `git pull` em `$QG`, apague a cópia antiga (se ela for mesmo a desta instalação) e rode o bloco de novo.
+A cópia não acompanha o clone. Para atualizar depois de um `git pull` em `$QG`, e só se a cópia em `$D` for desta instalação: renomeie-a com `mv ~/.agents/skills/quality-guard/SKILL.md ~/.agents/skills/quality-guard/SKILL.md.bak`, rode o bloco acima de novo e, depois de conferir que `SKILL.md` voltou, apague o `.bak`. Se o bloco recusar, a versão anterior continua no `.bak`.
 
 ## Adoção rápida por stack
 
