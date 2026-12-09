@@ -1,0 +1,9 @@
+# Vault do Obsidian deste repo, lido pelo roteador MCP `vault` do plugin obsidian-full-sb,
+# pelo drift_check e pelo merge_history. Só vale numa máquina que libere este vault para este
+# repo em `trusted_vaults` de ~/.config/obsidian-full-sb/config.json. A porta não fica aqui: o
+# roteador acha a porta local cujo plugin MCP Server anuncia o nome abaixo.
+vault = "second_brain_quality_guard"
+path = "vault"
+project = "quality-guard"
+note_folders = ["40-Projects/quality-guard/docs"]
+achados_prefix = "QG"

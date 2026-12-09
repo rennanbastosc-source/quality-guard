@@ -1,0 +1,18 @@
+---
+type: moc
+created: 2026-12-08
+updated: 2026-12-08
+status: evergreen
+tags:
+  - moc
+  - home
+---
+
+# 🧠 Second Brain quality-guard — Home
+
+Vault do repositório `quality-guard` (template de qualidade + futuro plugin com as skills `quality-guard`, `create-pr` e `merge-pr`), versionado em `vault/`. O MCP `vault` do plugin obsidian-full-sb chega aqui pelo `.obsidian-vault.toml` da raiz do repo (porta **27126**).
+
+- [[40-Projects/quality-guard/docs/_Docs-Index|Documentação do quality-guard]]
+- [[60-Achados/_Achados-MOC|60 · Achados]]: achados de auditoria esperando decisão (prefixo `QG-`).
+- [[70-Todos/_Todos-MOC|70 · To-dos]]: pendências combinadas, com prioridade e status.
+- [[10-Daily/_Historico-Merges|10 · Histórico de Merges]]: uma linha por PR mergeada, com o detalhe na diária do dia.
