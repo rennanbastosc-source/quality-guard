@@ -4,7 +4,7 @@ id: QGT-001
 created: 2026-12-08
 updated: 2026-12-08
 project: "quality-guard"
-status: fazendo
+status: feito
 priority: alta
 due: ""
 origin: "sessão de 2026-12-08 (setup do obsidian-full-sb no quality-guard)"
@@ -38,3 +38,4 @@ Hoje o setup só existe no checkout local (arquivos não rastreados). Sem commit
 - 2026-12-08: criado. Commit, push e PR esperam autorização explícita do usuário.
 - 2026-12-08: fazendo. O usuário autorizou abrir a PR do vault (branch `chore/vault-obsidian`).
 - 2026-12-08: thread high do Kody na PR #2 (os arquivos de `.obsidian` já estavam no head `73a7159`; o texto do to-do é que não os listava). Lista explícita e limite do `main.js` acrescentados.
+- 2026-12-08: feito. PR #2 mergeada (`acfe4e8`); `git ls-tree -r --name-only origin/main -- vault/.obsidian` conferido com os cinco arquivos.
