@@ -44,12 +44,14 @@ git clone https://github.com/rennanbastosc-source/quality-guard ~/Documents/gith
 QG=~/Documents/github/quality-guard
 ```
 
-Para usar a skill genérica, ligue `SKILL.md` na pasta de skills que o seu agente lê (Antigravity, Claude Code e Codex leem `~/.agents/skills`):
+Para usar a skill genérica, copie `SKILL.md` para a pasta de skills que o seu agente lê (Antigravity, Claude Code e Codex leem `~/.agents/skills`). O comando funciona em Linux, macOS e no Git Bash do Windows:
 
 ```sh
 mkdir -p ~/.agents/skills/quality-guard
-ln -s "$QG/SKILL.md" ~/.agents/skills/quality-guard/SKILL.md
+cp "$QG/SKILL.md" ~/.agents/skills/quality-guard/SKILL.md
 ```
+
+A cópia não acompanha o clone: depois de um `git pull` em `$QG`, repita o `cp` para levar a versão nova da skill.
 
 Se `~/.agents/skills/quality-guard` já existir com outra skill (por exemplo, uma cópia adaptada a um projeto), não sobrescreva: as duas têm o mesmo nome e o agente carrega uma só.
 
@@ -73,18 +75,18 @@ git update-index --chmod=+x .githooks/pre-push
 ### 2. JS / TS (ESLint 9 + Vitest + GitHub Actions)
 
 1. Copie `$QG/templates/js-ts/scripts/check-diff-coverage.mjs` para `scripts/check-diff-coverage.mjs` (veja a limitação conhecida abaixo).
-2. Adapte `templates/js-ts/eslint.quality-rules.mjs` no seu `eslint.config.mjs`:
+2. Adapte `$QG/templates/js-ts/eslint.quality-rules.mjs` no seu `eslint.config.mjs`:
    - **Projeto novo:** ligue `complexity: ['error', { max: 15 }]` sem overrides.
    - **Projeto existente:** liste os arquivos acima de CC 15 em `legacyMaxByFile` com o teto atual de cada um (ratchet — se subir 1 ponto quebra o CI; ao refatorar, só baixa).
-3. Garanta `'lcov'` nos reporters de cobertura do `vitest.config.ts` e adicione o step do `templates/js-ts/ci-workflow-snippet.yml` no `.github/workflows/ci.yml` com `fetch-depth: 0` no `actions/checkout@v4`.
+3. Garanta `'lcov'` nos reporters de cobertura do `vitest.config.ts` e adicione o step do `$QG/templates/js-ts/ci-workflow-snippet.yml` no `.github/workflows/ci.yml` com `fetch-depth: 0` no `actions/checkout@v4`.
 
 ### 3. Python (Ruff + pytest + diff-cover)
 
-Copie as seções de `templates/python/pyproject.quality.toml` para o `pyproject.toml` e adicione `templates/python/ci-workflow-snippet.yml` no CI.
+Copie as seções de `$QG/templates/python/pyproject.quality.toml` para o `pyproject.toml` e adicione `$QG/templates/python/ci-workflow-snippet.yml` no CI.
 
 ### 4. Go / Ruby
 
-Use `templates/go/golangci.yml` ou `templates/ruby/rubocop.yml` junto com o coverage nativo no CI.
+Use `$QG/templates/go/golangci.yml` ou `$QG/templates/ruby/rubocop.yml` junto com o coverage nativo no CI.
 
 ### 5. Workflow reutilizável (JS/TS)
 
