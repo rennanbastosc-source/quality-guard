@@ -56,7 +56,7 @@ O que precisa continuar valendo: consumidores do workflow reutilizável `quality
 - Depois da migração: seguir o README do zero num diretório temporário (instalar o plugin, copiar `templates/hooks/pre-push`) e conferir que cada caminho citado existe; `grep -rn "obsidian-second-brain\|Documents/quality-guard" skills/ README.md` sem resultado.
 
 ## Como validar que foi resolvido
-- [ ] Todo caminho citado no README existe depois de seguir a instalação descrita.
+- [x] Todo caminho citado no README existe depois de seguir a instalação descrita (conferido em 2026-12-08 na branch `docs/readme-estado-atual`).
 - [ ] A skill e os evals não citam `~/Documents/quality-guard` nem `obsidian-second-brain`.
 - [ ] O README descreve o plugin e as três skills, não a skill de ~45 linhas.
 
@@ -70,3 +70,4 @@ O que precisa continuar valendo: consumidores do workflow reutilizável `quality
 
 ## Histórico
 - 2026-12-08: registrado (Claude Code, na investigação das skills para o plugin quality-guard).
+- 2026-12-08: parte do README tratada na branch `docs/readme-estado-atual`, a pedido do usuário (antecipa a opção A só para o README). A instalação passa a usar `QG=<clone>` em vez de `~/.agents/skills/quality-guard`, as contagens viram ~70 linhas (skill) e 14 linhas (pre-push), e entram as seções de limitação conhecida (QG-001), Second Brain e próximos passos. Conferido: os três caminhos `$QG/...` citados existem (`SKILL.md`, `templates/hooks/pre-push`, `templates/js-ts/scripts/check-diff-coverage.mjs`). Continua aberto: `~/.agents/skills/quality-guard/SKILL.md:132` e os evals com `obsidian-second-brain`, que saem com o QGT-003.

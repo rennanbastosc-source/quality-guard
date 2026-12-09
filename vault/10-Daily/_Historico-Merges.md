@@ -20,4 +20,5 @@ Linha do tempo das PRs mergeadas em `main` desde 2026-12-08, uma linha por PR, m
 
 | Data | PR | Tipo | Título | Áreas |
 | :--- | :--- | :--- | :--- | :--- |
+| [[10-Daily/2026-12-08\|2026-12-08]] | [#3](https://github.com/rennanbastosc-source/quality-guard/pull/3) | docs | histórico da PR 2 no vault e QGT-001 concluído | vault |
 | [[10-Daily/2026-12-08\|2026-12-08]] | [#2](https://github.com/rennanbastosc-source/quality-guard/pull/2) | chore | vault Obsidian do repo (obsidian-full-sb) com achados e to-dos iniciais | vault, raiz |
