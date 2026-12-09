@@ -18,7 +18,7 @@ Status: `aberto` → `fazendo` → `bloqueado` → `feito` | `descartado`.
 
 | ID | Prioridade | Resumo | Status |
 |---|---|---|---|
-| [[70-Todos/quality-guard/QGT-001 - Commitar o setup do vault no repo\|QGT-001]] | alta | Levar `.obsidian-vault.toml` e `vault/` para o git numa PR | fazendo |
+| [[70-Todos/quality-guard/QGT-001 - Commitar o setup do vault no repo\|QGT-001]] | alta | Levar `.obsidian-vault.toml` e `vault/` para o git numa PR (#2) | feito |
 | [[70-Todos/quality-guard/QGT-002 - Decidir qual quality-guard entra no plugin\|QGT-002]] | alta | Escolhida a skill local, que substitui o `SKILL.md` genérico | feito |
 | [[70-Todos/quality-guard/QGT-003 - Montar a estrutura do plugin com as tres skills\|QGT-003]] | alta | `.claude-plugin`, `skills/` (quality-guard, create-pr, merge-pr), `hooks/`, caminhos relativos | aberto |
 | [[70-Todos/quality-guard/QGT-004 - Virar a chave das skills locais para o plugin\|QGT-004]] | alta | Instalar o plugin; tirar hook do `settings.json`, symlinks e cópias antigas | aberto |
