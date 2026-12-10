@@ -16,3 +16,10 @@ automatedReviewActive: false
 # Se a revisão automática for religada no painel, ela ainda fica restrita ao primeiro push.
 reviewCadence:
   type: 'manual' # automatic | auto_pause | manual
+
+# O Kody escreve só em comentários: sem resumo na descrição da PR. Com o resumo ligado ele
+# reescreve o corpo (behaviourForExistingDescription 'replace' é o padrão) e o agente precisa
+# refazer o texto da PR. Não há opção de mandar esse resumo para comentário. Os comentários de
+# início/fim e as sugestões inline continuam.
+summary:
+  generatePRSummary: false
