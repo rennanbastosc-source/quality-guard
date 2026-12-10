@@ -149,6 +149,14 @@ def two_repos(make_repo):
     "git -C {t} -c user.name=x commit -m x",
     "W={t}; cd $W && git commit -m x",
     "W={t}; git -C ${{W}} commit -m x",
+    # Thread do Kody na PR #8: `cd` seguido de `||`, `|` ou redirecionamento.
+    "cd {t} || exit 1; git commit -m x",
+    "cd {t} 2>/dev/null && git commit -m x",
+    "cd {t}>/dev/null; git commit -m x",
+    "cd {t} | true\ngit commit -m x",
+    # Thread do Kody na PR #8: só o `cd` de um subshell fechado antes do commit é ignorado.
+    "(cd /tmp && pwd); cd {t} && git commit -m x",
+    "X=$(cd /tmp && pwd); cd {t}; git commit -m x",
 ])
 def test_avalia_o_repo_para_onde_o_comando_vai(run_hook, two_repos, template):
     cwd, target = two_repos
@@ -156,6 +164,26 @@ def test_avalia_o_repo_para_onde_o_comando_vai(run_hook, two_repos, template):
     assert reason is not None
     assert "alvo.py" in reason
     assert "cwd_only.py" not in reason
+
+
+@pytest.mark.parametrize("template", [
+    "(cd {t} && git status); git commit -m x",
+    "(cd {t}; ls) && git commit -m x",
+    "echo $(cd {t} && pwd); git commit -m x",
+])
+def test_cd_de_subshell_fechado_antes_do_commit_nao_muda_o_alvo(run_hook, two_repos, template):
+    """Thread do Kody na PR #8: o `cd` morre com o subshell, e o commit roda no cwd."""
+    cwd, target = two_repos
+    reason = run_hook(template.format(t=q(target.path)), cwd.path)
+    assert "cwd_only.py" in reason
+    assert "alvo.py" not in reason
+
+
+def test_cd_sem_argumento_vai_para_a_home(run_hook, two_repos, monkeypatch):
+    cwd, target = two_repos
+    monkeypatch.setenv("HOME", str(target.path))
+    monkeypatch.setenv("USERPROFILE", str(target.path))
+    assert "alvo.py" in run_hook("cd && git commit -m x", cwd.path)
 
 
 def test_cds_relativos_sao_aplicados_em_ordem(run_hook, make_repo):

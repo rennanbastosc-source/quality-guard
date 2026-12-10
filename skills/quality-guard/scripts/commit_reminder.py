@@ -30,7 +30,8 @@ STATE = Path.home() / ".cache" / "quality-guard" / "reminded.json"
 COMMIT_RE = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit(?![-\w])")
 DOC_RE = re.compile(r"(^vault/|\.(md|mdx|txt)$)", re.I)
 ADD_RE = re.compile(r"\bgit(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+add\b([^;&|]*)")
-CD_RE = re.compile(r"(?:^|[;&|(\n]\s*)cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)\s*(?=&&|;|\n)")
+# `cd` com ou sem argumento, seguido de qualquer coisa (`&&`, `||`, `;`, `|`, `)`, redirecionamento).
+CD_RE = re.compile(r"(?:^|[;&|(\n]\s*)cd(?:\s+(\"[^\"]+\"|'[^']+'|[^\s;&|()<>]+))?(?=[\s;&|()<>]|$)")
 GIT_C_RE = re.compile(r"\s-C\s+(\"[^\"]+\"|'[^']+'|\S+)")
 WIDE_ADD ={"-A", "--all", "-u", "--update", ".", ":/", "*"}
 
@@ -61,11 +62,24 @@ def resolve(word: str, local: dict[str, str], base: Path) -> Path | None:
     return p if p.is_dir() else None
 
 
+def closed_subshells(text: str) -> list[tuple[int, int]]:
+    """Trechos `( … )` que abrem e fecham dentro de `text`: o que roda neles não vaza para fora."""
+    opened: list[int] = []
+    closed: list[tuple[int, int]] = []
+    for i, ch in enumerate(text):
+        if ch == "(":
+            opened.append(i)
+        elif ch == ")" and opened:
+            closed.append((opened.pop(), i))
+    return closed
+
+
 def target_dir(command: str, cwd: str) -> Path | None:
     """Diretório onde o commit roda, ou None quando não dá para saber sem executar o shell.
 
-    Aplica, em ordem, os `cd <dir>` que vêm antes do commit (seguidos de `&&`, `;` ou quebra
-    de linha, inclusive dentro de `( … )`) e depois o `-C <dir>` da própria chamada do commit.
+    Aplica, em ordem, os `cd` que vêm antes do commit no mesmo nível de shell (um `cd` dentro
+    de `( … )` que fecha antes do commit morre com o subshell) e depois o `-C <dir>` da própria
+    chamada do commit. `cd` sem argumento vai para a home.
     Alvo não resolvível deixa o hook calado: avaliar o cwd recusaria o commit com arquivos de
     outro repo (QG-002), e o CI continua sendo o portão.
     """
@@ -76,8 +90,12 @@ def target_dir(command: str, cwd: str) -> Path | None:
     local = {k: shlex.split(v)[0] if v[:1] in "\"'" else v
              for k, v in re.findall(r"(?:^|[;&\s(])(\w+)=(\"[^\"]*\"|'[^']*'|[^\s;&]+)", head)}
     here: Path | None = Path(cwd or ".")
+    closed = closed_subshells(head)
     for m in CD_RE.finditer(head):
-        here = resolve(m.group(1), local, here)
+        at = m.start() + m.group(0).index("cd")   # o match começa no `(`/`;` que precede o cd
+        if any(start < at < end for start, end in closed):
+            continue
+        here = resolve(m.group(1) or "~", local, here)
         if here is None:
             return None
     for m in GIT_C_RE.finditer(commit.group(0) if commit else ""):
