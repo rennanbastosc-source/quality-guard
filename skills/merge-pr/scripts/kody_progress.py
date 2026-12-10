@@ -61,7 +61,8 @@ def fmt_elapsed(seconds: float) -> str:
 
 
 def run(cmd: list[str], timeout: int = 60) -> str:
-    return subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=timeout).stdout
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          check=True, timeout=timeout).stdout
 
 
 def resolve_repo(explicit: str | None) -> tuple[str, str]:
@@ -177,6 +178,7 @@ def severity_text(sev: dict | None) -> str:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: pipe em cp1252 não imprime ✅ ⛔ ❌
     ap = argparse.ArgumentParser()
     ap.add_argument("pr", type=int)
     ap.add_argument("--repo")

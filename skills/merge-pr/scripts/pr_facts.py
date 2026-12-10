@@ -29,7 +29,7 @@ TITLE_RE = re.compile(r"\*\*(.+?)\*\*")
 
 
 def run(*args, check=True):
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if check and r.returncode != 0:
         raise RuntimeError(f"{' '.join(args)}: {r.stderr.strip()}")
     return r.stdout
@@ -41,6 +41,7 @@ def gh_json(*args):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: pipe em cp1252 não imprime emoji dos resumos
     ap = argparse.ArgumentParser()
     ap.add_argument("number", nargs="?")
     ap.add_argument("--repo")
@@ -133,7 +134,7 @@ def main():
         "repo": repo, "default_branch": default_branch,
         "pr": {"number": n, "title": p["title"], "url": p["url"], "state": p["state"], "draft": p["isDraft"],
                "base": p["baseRefName"], "head": p["headRefName"], "head_sha": sha,
-               "labels": [l["name"] for l in p["labels"]], "author": p["author"]["login"],
+               "labels": [lb["name"] for lb in p["labels"]], "author": p["author"]["login"],
                "fork": p["isCrossRepository"]},
         "base_check": {"behind": behind, "merge_state": p["mergeStateStatus"], "mergeable": p["mergeable"]},
         "checks": {"summary": summary, "all": checks},

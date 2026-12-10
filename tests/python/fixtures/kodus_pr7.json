@@ -1,0 +1,873 @@
+{
+ "prNumber": 7,
+ "runs": [
+  {
+   "prNumber": 7,
+   "reviewedCommitSha": "88e1ca263810bb9c22aed77c670b3b1fa02faccf",
+   "automationExecution": {
+    "status": "success",
+    "errorMessage": null,
+    "createdAt": "2026-12-10T05:53:35.168Z",
+    "updatedAt": "2026-12-10T05:57:09.953Z",
+    "origin": "command"
+   },
+   "codeReviewTimeline": [
+    {
+     "createdAt": "2026-12-10T05:53:35.172Z",
+     "updatedAt": "2026-12-10T05:53:35.176Z",
+     "status": "success",
+     "stageName": "Kody Review Started",
+     "stageLabel": "Kody Review Started",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:36.655Z",
+     "updatedAt": "2026-12-10T05:53:36.730Z",
+     "status": "success",
+     "stageName": "ValidatePrerequisitesStage",
+     "stageLabel": "Checking Prerequisites",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:36.737Z",
+     "updatedAt": "2026-12-10T05:53:37.219Z",
+     "status": "success",
+     "stageName": "ValidateNewCommitsStage",
+     "stageLabel": "Checking Commits",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:37.226Z",
+     "updatedAt": "2026-12-10T05:53:38.706Z",
+     "status": "success",
+     "stageName": "ResolveConfigStage",
+     "stageLabel": "ResolveConfigStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:38.716Z",
+     "updatedAt": "2026-12-10T05:53:38.729Z",
+     "status": "success",
+     "stageName": "ValidateConfigStage",
+     "stageLabel": "Validating Configuration",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:38.736Z",
+     "updatedAt": "2026-12-10T05:53:38.745Z",
+     "status": "success",
+     "stageName": "AssessPrRiskStage",
+     "stageLabel": "Assessing PR risk",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:38.754Z",
+     "updatedAt": "2026-12-10T05:53:39.031Z",
+     "status": "success",
+     "stageName": "FetchChangedFilesStage",
+     "stageLabel": "Loading Files Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:39.040Z",
+     "updatedAt": "2026-12-10T05:53:39.064Z",
+     "status": "success",
+     "stageName": "LoadExternalContextStage",
+     "stageLabel": "Loading Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:39.071Z",
+     "updatedAt": "2026-12-10T05:53:39.080Z",
+     "status": "success",
+     "stageName": "LoadCiEvidenceStage",
+     "stageLabel": "Reading CI Results",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:39.087Z",
+     "updatedAt": "2026-12-10T05:53:40.879Z",
+     "status": "success",
+     "stageName": "InitialCommentStage",
+     "stageLabel": "Preparing Initial Feedback",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:40.887Z",
+     "updatedAt": "2026-12-10T05:57:05.611Z",
+     "status": "skipped",
+     "stageName": "BusinessLogicValidationStage",
+     "stageLabel": "Validating Business Logic",
+     "message": "Skipped: no tracker."
+    },
+    {
+     "createdAt": "2026-12-10T05:53:40.897Z",
+     "updatedAt": "2026-12-10T05:53:43.487Z",
+     "status": "success",
+     "stageName": "CreateSandboxStage",
+     "stageLabel": "Preparing Sandbox",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:43.493Z",
+     "updatedAt": "2026-12-10T05:53:43.517Z",
+     "status": "success",
+     "stageName": "RunAnalyzersStage",
+     "stageLabel": "Running Deterministic Checks",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:43.525Z",
+     "updatedAt": "2026-12-10T05:57:05.600Z",
+     "status": "success",
+     "stageName": "AgentReviewStage",
+     "stageLabel": "Agent-Based Code Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:46.832Z",
+     "updatedAt": "2026-12-10T05:57:05.584Z",
+     "status": "success",
+     "stageName": "AgentReview::generalist",
+     "stageLabel": "Generalist Agent — 0 findings in 199s",
+     "message": "Generalist Agent — 0 findings in 199s"
+    },
+    {
+     "createdAt": "2026-12-10T05:57:05.580Z",
+     "updatedAt": "2026-12-10T05:57:05.588Z",
+     "status": "success",
+     "stageName": "AgentReview::kody-rules-reuse",
+     "stageLabel": "Kody Rules checked; a retry of this commit reuses them",
+     "message": "Kody Rules checked; a retry of this commit reuses them"
+    },
+    {
+     "createdAt": "2026-12-10T05:57:05.619Z",
+     "updatedAt": "2026-12-10T05:57:05.629Z",
+     "status": "success",
+     "stageName": "CreatePrLevelCommentsStage",
+     "stageLabel": "Posting PR Comments (No suggestions)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:05.640Z",
+     "updatedAt": "2026-12-10T05:57:05.654Z",
+     "status": "success",
+     "stageName": "ValidateSuggestionsStage",
+     "stageLabel": "ValidateSuggestionsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:05.661Z",
+     "updatedAt": "2026-12-10T05:57:06.157Z",
+     "status": "success",
+     "stageName": "CreateFileCommentsStage",
+     "stageLabel": "Posting File Comments (No suggestions)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:06.165Z",
+     "updatedAt": "2026-12-10T05:57:06.175Z",
+     "status": "success",
+     "stageName": "AggregateResultsStage",
+     "stageLabel": "AggregateResultsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:06.183Z",
+     "updatedAt": "2026-12-10T05:57:06.935Z",
+     "status": "success",
+     "stageName": "UpdateCommentsAndGenerateSummaryStage",
+     "stageLabel": "Generating Summary",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:06.942Z",
+     "updatedAt": "2026-12-10T05:57:06.952Z",
+     "status": "success",
+     "stageName": "DecidePrApprovalStage",
+     "stageLabel": "Checking approval policies",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:06.960Z",
+     "updatedAt": "2026-12-10T05:57:07.394Z",
+     "status": "success",
+     "stageName": "RequestChangesOrApproveStage",
+     "stageLabel": "Finalizing Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:57:09.957Z",
+     "updatedAt": "2026-12-10T05:57:09.957Z",
+     "status": "success",
+     "stageName": "Kody Review Finished",
+     "stageLabel": "Kody Review Finished",
+     "message": "Kody review passed · Human approval required. Automatic approval is disabled."
+    }
+   ],
+   "suggestionsCount": {
+    "sent": 8,
+    "filtered": 2,
+    "failed": 0,
+    "replaced": 0,
+    "unresolved": 0,
+    "unresolvedBySeverity": {
+     "critical": 0,
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "bySeverity": {
+     "critical": 0,
+     "high": 5,
+     "medium": 3,
+     "low": 0
+    },
+    "categories": [
+     "bug"
+    ],
+    "firstSentSuggestion": {
+     "id": "4aa17ca2-189e-4388-82fc-6801dfff2d42",
+     "filePath": "skills/create-pr/SKILL.md"
+    }
+   }
+  },
+  {
+   "prNumber": 7,
+   "reviewedCommitSha": null,
+   "automationExecution": {
+    "status": "skipped",
+    "errorMessage": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings",
+    "createdAt": "2026-12-10T05:53:25.968Z",
+    "updatedAt": "2026-12-10T05:53:31.586Z",
+    "origin": "System"
+   },
+   "codeReviewTimeline": [
+    {
+     "createdAt": "2026-12-10T05:53:25.973Z",
+     "updatedAt": "2026-12-10T05:53:25.982Z",
+     "status": "success",
+     "stageName": "Kody Review Started",
+     "stageLabel": "Kody Review Started",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:27.595Z",
+     "updatedAt": "2026-12-10T05:53:27.644Z",
+     "status": "success",
+     "stageName": "ValidatePrerequisitesStage",
+     "stageLabel": "Checking Prerequisites",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:27.655Z",
+     "updatedAt": "2026-12-10T05:53:28.100Z",
+     "status": "success",
+     "stageName": "ValidateNewCommitsStage",
+     "stageLabel": "Checking Commits",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:28.110Z",
+     "updatedAt": "2026-12-10T05:53:30.175Z",
+     "status": "success",
+     "stageName": "ResolveConfigStage",
+     "stageLabel": "ResolveConfigStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:53:30.185Z",
+     "updatedAt": "2026-12-10T05:53:30.201Z",
+     "status": "skipped",
+     "stageName": "ValidateConfigStage",
+     "stageLabel": "Validating Configuration",
+     "message": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings"
+    },
+    {
+     "createdAt": "2026-12-10T05:53:31.591Z",
+     "updatedAt": "2026-12-10T05:53:31.591Z",
+     "status": "skipped",
+     "stageName": "Kody Review Finished",
+     "stageLabel": "Kody Review Finished",
+     "message": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings"
+    }
+   ],
+   "suggestionsCount": {
+    "sent": 8,
+    "filtered": 2,
+    "failed": 0,
+    "replaced": 0,
+    "unresolved": 0,
+    "unresolvedBySeverity": {
+     "critical": 0,
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "bySeverity": {
+     "critical": 0,
+     "high": 5,
+     "medium": 3,
+     "low": 0
+    },
+    "categories": [
+     "bug"
+    ],
+    "firstSentSuggestion": {
+     "id": "4aa17ca2-189e-4388-82fc-6801dfff2d42",
+     "filePath": "skills/create-pr/SKILL.md"
+    }
+   }
+  },
+  {
+   "prNumber": 7,
+   "reviewedCommitSha": "92da484f39eddc0c09e3a741d3f7c9eb7b6a7c58",
+   "automationExecution": {
+    "status": "success",
+    "errorMessage": null,
+    "createdAt": "2026-12-10T05:35:23.794Z",
+    "updatedAt": "2026-12-10T05:52:27.228Z",
+    "origin": "command"
+   },
+   "codeReviewTimeline": [
+    {
+     "createdAt": "2026-12-10T05:35:23.800Z",
+     "updatedAt": "2026-12-10T05:35:23.809Z",
+     "status": "success",
+     "stageName": "Kody Review Started",
+     "stageLabel": "Kody Review Started",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:25.379Z",
+     "updatedAt": "2026-12-10T05:35:25.439Z",
+     "status": "success",
+     "stageName": "ValidatePrerequisitesStage",
+     "stageLabel": "Checking Prerequisites",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:25.449Z",
+     "updatedAt": "2026-12-10T05:35:25.886Z",
+     "status": "success",
+     "stageName": "ValidateNewCommitsStage",
+     "stageLabel": "Checking Commits",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:25.897Z",
+     "updatedAt": "2026-12-10T05:35:27.515Z",
+     "status": "success",
+     "stageName": "ResolveConfigStage",
+     "stageLabel": "ResolveConfigStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:27.526Z",
+     "updatedAt": "2026-12-10T05:35:27.548Z",
+     "status": "success",
+     "stageName": "ValidateConfigStage",
+     "stageLabel": "Validating Configuration",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:27.559Z",
+     "updatedAt": "2026-12-10T05:35:27.571Z",
+     "status": "success",
+     "stageName": "AssessPrRiskStage",
+     "stageLabel": "Assessing PR risk",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:27.583Z",
+     "updatedAt": "2026-12-10T05:35:28.083Z",
+     "status": "success",
+     "stageName": "FetchChangedFilesStage",
+     "stageLabel": "Loading Files Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:28.094Z",
+     "updatedAt": "2026-12-10T05:35:28.128Z",
+     "status": "success",
+     "stageName": "LoadExternalContextStage",
+     "stageLabel": "Loading Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:28.139Z",
+     "updatedAt": "2026-12-10T05:35:28.151Z",
+     "status": "success",
+     "stageName": "LoadCiEvidenceStage",
+     "stageLabel": "Reading CI Results",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:28.164Z",
+     "updatedAt": "2026-12-10T05:35:30.045Z",
+     "status": "success",
+     "stageName": "InitialCommentStage",
+     "stageLabel": "Preparing Initial Feedback",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:30.069Z",
+     "updatedAt": "2026-12-10T05:52:13.139Z",
+     "status": "skipped",
+     "stageName": "BusinessLogicValidationStage",
+     "stageLabel": "Validating Business Logic",
+     "message": "Skipped: no tracker."
+    },
+    {
+     "createdAt": "2026-12-10T05:35:30.088Z",
+     "updatedAt": "2026-12-10T05:35:32.804Z",
+     "status": "success",
+     "stageName": "CreateSandboxStage",
+     "stageLabel": "Preparing Sandbox",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:32.817Z",
+     "updatedAt": "2026-12-10T05:35:32.856Z",
+     "status": "success",
+     "stageName": "RunAnalyzersStage",
+     "stageLabel": "Running Deterministic Checks",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:32.867Z",
+     "updatedAt": "2026-12-10T05:52:13.128Z",
+     "status": "success",
+     "stageName": "AgentReviewStage",
+     "stageLabel": "Agent-Based Code Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:36.124Z",
+     "updatedAt": "2026-12-10T05:50:15.411Z",
+     "status": "success",
+     "stageName": "AgentReview::generalist",
+     "stageLabel": "Generalist Agent — 2 findings in 879s",
+     "message": "Generalist Agent — 2 findings in 879s"
+    },
+    {
+     "createdAt": "2026-12-10T05:50:15.405Z",
+     "updatedAt": "2026-12-10T05:50:15.412Z",
+     "status": "success",
+     "stageName": "AgentReview::kody-rules-reuse",
+     "stageLabel": "Kody Rules checked; a retry of this commit reuses them",
+     "message": "Kody Rules checked; a retry of this commit reuses them"
+    },
+    {
+     "createdAt": "2026-12-10T05:52:13.150Z",
+     "updatedAt": "2026-12-10T05:52:13.163Z",
+     "status": "success",
+     "stageName": "CreatePrLevelCommentsStage",
+     "stageLabel": "Posting PR Comments (No suggestions)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:13.173Z",
+     "updatedAt": "2026-12-10T05:52:16.725Z",
+     "status": "success",
+     "stageName": "ValidateSuggestionsStage",
+     "stageLabel": "ValidateSuggestionsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:16.736Z",
+     "updatedAt": "2026-12-10T05:52:23.312Z",
+     "status": "success",
+     "stageName": "CreateFileCommentsStage",
+     "stageLabel": "Posting File Comments (2 comments)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:23.324Z",
+     "updatedAt": "2026-12-10T05:52:23.343Z",
+     "status": "success",
+     "stageName": "AggregateResultsStage",
+     "stageLabel": "AggregateResultsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:23.354Z",
+     "updatedAt": "2026-12-10T05:52:24.478Z",
+     "status": "success",
+     "stageName": "UpdateCommentsAndGenerateSummaryStage",
+     "stageLabel": "Generating Summary",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:24.488Z",
+     "updatedAt": "2026-12-10T05:52:24.499Z",
+     "status": "success",
+     "stageName": "DecidePrApprovalStage",
+     "stageLabel": "Checking approval policies",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:24.508Z",
+     "updatedAt": "2026-12-10T05:52:24.520Z",
+     "status": "success",
+     "stageName": "RequestChangesOrApproveStage",
+     "stageLabel": "Finalizing Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:52:27.233Z",
+     "updatedAt": "2026-12-10T05:52:27.233Z",
+     "status": "success",
+     "stageName": "Kody Review Finished",
+     "stageLabel": "Kody Review Finished",
+     "message": "Code review completed successfully"
+    }
+   ],
+   "suggestionsCount": {
+    "sent": 8,
+    "filtered": 2,
+    "failed": 0,
+    "replaced": 0,
+    "unresolved": 0,
+    "unresolvedBySeverity": {
+     "critical": 0,
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "bySeverity": {
+     "critical": 0,
+     "high": 5,
+     "medium": 3,
+     "low": 0
+    },
+    "categories": [
+     "bug"
+    ],
+    "firstSentSuggestion": {
+     "id": "4aa17ca2-189e-4388-82fc-6801dfff2d42",
+     "filePath": "skills/create-pr/SKILL.md"
+    }
+   }
+  },
+  {
+   "prNumber": 7,
+   "reviewedCommitSha": null,
+   "automationExecution": {
+    "status": "skipped",
+    "errorMessage": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings",
+    "createdAt": "2026-12-10T05:35:07.108Z",
+    "updatedAt": "2026-12-10T05:35:12.810Z",
+    "origin": "System"
+   },
+   "codeReviewTimeline": [
+    {
+     "createdAt": "2026-12-10T05:35:07.114Z",
+     "updatedAt": "2026-12-10T05:35:07.122Z",
+     "status": "success",
+     "stageName": "Kody Review Started",
+     "stageLabel": "Kody Review Started",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:08.729Z",
+     "updatedAt": "2026-12-10T05:35:08.770Z",
+     "status": "success",
+     "stageName": "ValidatePrerequisitesStage",
+     "stageLabel": "Checking Prerequisites",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:08.780Z",
+     "updatedAt": "2026-12-10T05:35:09.271Z",
+     "status": "success",
+     "stageName": "ValidateNewCommitsStage",
+     "stageLabel": "Checking Commits",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:09.280Z",
+     "updatedAt": "2026-12-10T05:35:11.257Z",
+     "status": "success",
+     "stageName": "ResolveConfigStage",
+     "stageLabel": "ResolveConfigStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:35:11.268Z",
+     "updatedAt": "2026-12-10T05:35:11.286Z",
+     "status": "skipped",
+     "stageName": "ValidateConfigStage",
+     "stageLabel": "Validating Configuration",
+     "message": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings"
+    },
+    {
+     "createdAt": "2026-12-10T05:35:12.815Z",
+     "updatedAt": "2026-12-10T05:35:12.815Z",
+     "status": "skipped",
+     "stageName": "Kody Review Finished",
+     "stageLabel": "Kody Review Finished",
+     "message": "Automated Review is disabled — Enable 'Automated Code Review' in General Settings"
+    }
+   ],
+   "suggestionsCount": {
+    "sent": 8,
+    "filtered": 2,
+    "failed": 0,
+    "replaced": 0,
+    "unresolved": 0,
+    "unresolvedBySeverity": {
+     "critical": 0,
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "bySeverity": {
+     "critical": 0,
+     "high": 5,
+     "medium": 3,
+     "low": 0
+    },
+    "categories": [
+     "bug"
+    ],
+    "firstSentSuggestion": {
+     "id": "4aa17ca2-189e-4388-82fc-6801dfff2d42",
+     "filePath": "skills/create-pr/SKILL.md"
+    }
+   }
+  },
+  {
+   "prNumber": 7,
+   "reviewedCommitSha": "75f67d06fa2535bbfe7e8e7e273a789f0295939d",
+   "automationExecution": {
+    "status": "success",
+    "errorMessage": null,
+    "createdAt": "2026-12-10T05:18:32.928Z",
+    "updatedAt": "2026-12-10T05:30:30.081Z",
+    "origin": "command"
+   },
+   "codeReviewTimeline": [
+    {
+     "createdAt": "2026-12-10T05:18:32.937Z",
+     "updatedAt": "2026-12-10T05:18:32.948Z",
+     "status": "success",
+     "stageName": "Kody Review Started",
+     "stageLabel": "Kody Review Started",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:34.522Z",
+     "updatedAt": "2026-12-10T05:18:34.576Z",
+     "status": "success",
+     "stageName": "ValidatePrerequisitesStage",
+     "stageLabel": "Checking Prerequisites",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:34.586Z",
+     "updatedAt": "2026-12-10T05:18:35.021Z",
+     "status": "success",
+     "stageName": "ValidateNewCommitsStage",
+     "stageLabel": "Checking Commits",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:35.032Z",
+     "updatedAt": "2026-12-10T05:18:36.453Z",
+     "status": "success",
+     "stageName": "ResolveConfigStage",
+     "stageLabel": "ResolveConfigStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:36.466Z",
+     "updatedAt": "2026-12-10T05:18:36.498Z",
+     "status": "success",
+     "stageName": "ValidateConfigStage",
+     "stageLabel": "Validating Configuration",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:36.508Z",
+     "updatedAt": "2026-12-10T05:18:36.519Z",
+     "status": "success",
+     "stageName": "AssessPrRiskStage",
+     "stageLabel": "Assessing PR risk",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:36.529Z",
+     "updatedAt": "2026-12-10T05:18:37.437Z",
+     "status": "success",
+     "stageName": "FetchChangedFilesStage",
+     "stageLabel": "Loading Files Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:37.446Z",
+     "updatedAt": "2026-12-10T05:18:37.478Z",
+     "status": "success",
+     "stageName": "LoadExternalContextStage",
+     "stageLabel": "Loading Context",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:37.488Z",
+     "updatedAt": "2026-12-10T05:18:37.500Z",
+     "status": "success",
+     "stageName": "LoadCiEvidenceStage",
+     "stageLabel": "Reading CI Results",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:37.510Z",
+     "updatedAt": "2026-12-10T05:18:38.255Z",
+     "status": "success",
+     "stageName": "InitialCommentStage",
+     "stageLabel": "Preparing Initial Feedback",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:38.268Z",
+     "updatedAt": "2026-12-10T05:30:04.899Z",
+     "status": "skipped",
+     "stageName": "BusinessLogicValidationStage",
+     "stageLabel": "Validating Business Logic",
+     "message": "Skipped: no tracker."
+    },
+    {
+     "createdAt": "2026-12-10T05:18:38.292Z",
+     "updatedAt": "2026-12-10T05:18:41.364Z",
+     "status": "success",
+     "stageName": "CreateSandboxStage",
+     "stageLabel": "Preparing Sandbox",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:41.378Z",
+     "updatedAt": "2026-12-10T05:18:41.426Z",
+     "status": "success",
+     "stageName": "RunAnalyzersStage",
+     "stageLabel": "Running Deterministic Checks",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:41.436Z",
+     "updatedAt": "2026-12-10T05:30:04.778Z",
+     "status": "success",
+     "stageName": "AgentReviewStage",
+     "stageLabel": "Agent-Based Code Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:18:45.731Z",
+     "updatedAt": "2026-12-10T05:27:55.483Z",
+     "status": "success",
+     "stageName": "AgentReview::generalist",
+     "stageLabel": "Generalist Agent — 6 findings in 550s",
+     "message": "Generalist Agent — 6 findings in 550s"
+    },
+    {
+     "createdAt": "2026-12-10T05:27:55.484Z",
+     "updatedAt": "2026-12-10T05:27:55.493Z",
+     "status": "success",
+     "stageName": "AgentReview::kody-rules-reuse",
+     "stageLabel": "Kody Rules checked; a retry of this commit reuses them",
+     "message": "Kody Rules checked; a retry of this commit reuses them"
+    },
+    {
+     "createdAt": "2026-12-10T05:30:04.966Z",
+     "updatedAt": "2026-12-10T05:30:05.119Z",
+     "status": "success",
+     "stageName": "CreatePrLevelCommentsStage",
+     "stageLabel": "Posting PR Comments (No suggestions)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:05.160Z",
+     "updatedAt": "2026-12-10T05:30:07.946Z",
+     "status": "success",
+     "stageName": "ValidateSuggestionsStage",
+     "stageLabel": "ValidateSuggestionsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:07.961Z",
+     "updatedAt": "2026-12-10T05:30:26.114Z",
+     "status": "success",
+     "stageName": "CreateFileCommentsStage",
+     "stageLabel": "Posting File Comments (6 comments)",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:26.125Z",
+     "updatedAt": "2026-12-10T05:30:26.138Z",
+     "status": "success",
+     "stageName": "AggregateResultsStage",
+     "stageLabel": "AggregateResultsStage",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:26.149Z",
+     "updatedAt": "2026-12-10T05:30:27.381Z",
+     "status": "success",
+     "stageName": "UpdateCommentsAndGenerateSummaryStage",
+     "stageLabel": "Generating Summary",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:27.392Z",
+     "updatedAt": "2026-12-10T05:30:27.405Z",
+     "status": "success",
+     "stageName": "DecidePrApprovalStage",
+     "stageLabel": "Checking approval policies",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:27.417Z",
+     "updatedAt": "2026-12-10T05:30:27.431Z",
+     "status": "success",
+     "stageName": "RequestChangesOrApproveStage",
+     "stageLabel": "Finalizing Review",
+     "message": ""
+    },
+    {
+     "createdAt": "2026-12-10T05:30:30.108Z",
+     "updatedAt": "2026-12-10T05:30:30.108Z",
+     "status": "success",
+     "stageName": "Kody Review Finished",
+     "stageLabel": "Kody Review Finished",
+     "message": "Code review completed successfully"
+    }
+   ],
+   "suggestionsCount": {
+    "sent": 8,
+    "filtered": 2,
+    "failed": 0,
+    "replaced": 0,
+    "unresolved": 0,
+    "unresolvedBySeverity": {
+     "critical": 0,
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "bySeverity": {
+     "critical": 0,
+     "high": 5,
+     "medium": 3,
+     "low": 0
+    },
+    "categories": [
+     "bug"
+    ],
+    "firstSentSuggestion": {
+     "id": "4aa17ca2-189e-4388-82fc-6801dfff2d42",
+     "filePath": "skills/create-pr/SKILL.md"
+    }
+   }
+  }
+ ],
+ "truncated": true
+}

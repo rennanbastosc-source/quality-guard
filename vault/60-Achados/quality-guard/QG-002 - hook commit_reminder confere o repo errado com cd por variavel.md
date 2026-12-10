@@ -2,12 +2,12 @@
 type: achado
 id: QG-002
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-10
 project: "quality-guard"
 module: "hook-commit"
 severity: P2
 category: teste
-status: aberto
+status: em-correcao
 verified: orquestrador
 base_commit: "a93e9f8"
 evidence:
@@ -15,7 +15,7 @@ evidence:
   - "~/.agents/skills/quality-guard/scripts/commit_reminder.py:53"
   - "~/.agents/skills/quality-guard/scripts/commit_reminder.py:68"
 issue: ""
-pr: ""
+pr: "branch feat/qgt-005 (commit 1dcd3ef)"
 tags:
   - achado
   - quality-guard
@@ -60,12 +60,12 @@ Esperado: avaliar o repo de `$T` (que não tem código preparado) ou, se o alvo 
 - Teste a criar (no plugin, ex. `tests/test_commit_reminder.py`, pytest): casos `cd $X; git commit`, `cd dir; git commit`, `cd dir && git commit`, `git -C dir commit`, `(cd dir && git commit)`; para cada um, afirmar qual repo foi avaliado ou que o hook ficou calado quando o alvo não é resolvível.
 
 ## Como validar que foi resolvido
-- [ ] Os dois comandos da reprodução dão o resultado esperado.
-- [ ] `cd dir && git commit` e `git -C dir commit` continuam lembrando no repo certo (não regressão).
-- [ ] Testes novos rodam no gate do repo do plugin.
+- [x] Os dois comandos da reprodução dão o resultado esperado (`tests/python/test_commit_reminder.py`: "test_reproducao_do_qg002_mktemp_fica_calado" e "test_avalia_o_repo_para_onde_o_comando_vai", na branch `feat/qgt-005`).
+- [x] `cd dir && git commit` e `git -C dir commit` continuam lembrando no repo certo (não regressão; mesmo teste parametrizado).
+- [x] Testes novos rodam no gate do repo do plugin (`./scripts/quality.sh`, chamado no CI).
 
 ## Lacunas
-- Se o hook deixa passar sem lembrete um commit de código quando o cwd é um repo sem código preparado e o alvo real tem código. Não testei. Coletar: mesmo procedimento da reprodução, invertendo os repos.
+- ~~Se o hook deixa passar sem lembrete um commit de código quando o cwd é um repo sem código preparado e o alvo real tem código.~~ Fechada em 2026-12-10: com a correção ele lembra no alvo ("test_alvo_com_codigo_lembra_mesmo_com_cwd_sem_codigo").
 - Se `.obsidian-vault.toml` (e arquivos de config de vault em geral) deveria contar como doc no `DOC_RE`. É escolha de design; ver Opções.
 
 ## Opções de correção
@@ -75,3 +75,4 @@ Esperado: avaliar o repo de `$T` (que não tem código preparado) ou, se o alvo 
 
 ## Histórico
 - 2026-12-08: registrado (Claude Code, na investigação das skills para o plugin quality-guard).
+- 2026-12-10: em correção na branch `feat/qgt-005` (QGT-005), commit `1dcd3ef`, com a opção A: o hook aplica os `cd` antes do commit em ordem (`&&`, `;`, quebra de linha, `( … )`), lê o `-C` só da própria chamada do `git commit` e fica calado quando o alvo só seria conhecido executando o shell. O código agora mora em `skills/quality-guard/scripts/commit_reminder.py` do plugin (`target_dir`, `resolve`). Conferido: os 12 testes do QG-002 falham com o script da `main` e passam com o novo; `./scripts/quality.sh` verde (100 testes Python, 100% de linhas e branches). Passa a `corrigido` quando a PR for mergeada.

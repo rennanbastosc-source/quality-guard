@@ -22,4 +22,4 @@ Status: `aberto` → `fazendo` → `bloqueado` → `feito` | `descartado`.
 | [[70-Todos/quality-guard/QGT-002 - Decidir qual quality-guard entra no plugin\|QGT-002]] | alta | Escolhida a skill local, que substitui o `SKILL.md` genérico | feito |
 | [[70-Todos/quality-guard/QGT-003 - Montar a estrutura do plugin com as tres skills\|QGT-003]] | alta | `.claude-plugin`, `skills/` (quality-guard, create-pr, merge-pr), `hooks/`, caminhos relativos | aberto |
 | [[70-Todos/quality-guard/QGT-004 - Virar a chave das skills locais para o plugin\|QGT-004]] | alta | Instalar o plugin; tirar hook do `settings.json`, symlinks e cópias antigas | aberto |
-| [[70-Todos/quality-guard/QGT-005 - Gate do repo cobrir os scripts Python do plugin\|QGT-005]] | media | Entrypoint único com `node --test` + ruff + pytest, no CI | aberto |
+| [[70-Todos/quality-guard/QGT-005 - Gate do repo cobrir os scripts Python do plugin\|QGT-005]] | media | Entrypoint único com `node --test` + ruff + pytest, no CI (inclui `kody_progress.py`); branch `feat/qgt-005` | fazendo |

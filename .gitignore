@@ -4,3 +4,8 @@ __pycache__/
 
 # Configuração local do Claude Code, por máquina
 .claude/settings.local.json*
+
+# Caches do gate (scripts/quality.sh)
+.coverage
+.pytest_cache/
+.ruff_cache/

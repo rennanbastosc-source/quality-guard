@@ -22,4 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test
+      - uses: astral-sh/setup-uv@v6
+      # Mesmo entrypoint da máquina local: node --test + ruff (CC ≤ 15) + pytest (100% linhas e branches).
+      - run: ./scripts/quality.sh
+        shell: bash
