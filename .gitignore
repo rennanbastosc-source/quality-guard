@@ -1,0 +1,6 @@
+# Bytecode dos scripts Python do plugin (skills/*/scripts)
+__pycache__/
+*.pyc
+
+# Configuração local do Claude Code, por máquina
+.claude/settings.local.json*
