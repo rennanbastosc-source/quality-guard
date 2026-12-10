@@ -144,8 +144,9 @@ for (const relative of ['false', 'true']) {
       assert.equal(res.status, 1, res.stdout);
       assert.match(res.stderr, /pkg\/src\/mod\.ts:2 — linha adicionada sem cobertura/);
       assert.match(res.stderr, /pkg\/src\/fresh\.ts — arquivo alterado ausente/);
-      assert.doesNotMatch(res.stderr, /mod\.ts:1 /);
-      assert.doesNotMatch(res.stderr, /base\.ts/);
+      // Só as linhas de pendência ("  - ..."): no Windows o git avisa de CRLF no stderr citando base.ts.
+      assert.doesNotMatch(res.stderr, /^ {2}- .*mod\.ts:1 /m);
+      assert.doesNotMatch(res.stderr, /^ {2}- .*base\.ts/m);
       assert.match(res.stderr, /\(2 pendência\(s\) contra main\)/);
     } finally {
       cleanup();
