@@ -157,6 +157,10 @@ def two_repos(make_repo):
     # Thread do Kody na PR #8: só o `cd` de um subshell fechado antes do commit é ignorado.
     "(cd /tmp && pwd); cd {t} && git commit -m x",
     "X=$(cd /tmp && pwd); cd {t}; git commit -m x",
+    # Thread do Kody na PR #8 (2ª rodada): parênteses citados ou escapados não são subshell.
+    "echo \"(\"; cd {t}; echo \")\"; git commit -m x",
+    "echo '('; cd {t}; echo ')'; git commit -m x",
+    "echo \\(; cd {t}; echo \\); git commit -m x",
 ])
 def test_avalia_o_repo_para_onde_o_comando_vai(run_hook, two_repos, template):
     cwd, target = two_repos
@@ -175,6 +179,20 @@ def test_cd_de_subshell_fechado_antes_do_commit_nao_muda_o_alvo(run_hook, two_re
     """Thread do Kody na PR #8: o `cd` morre com o subshell, e o commit roda no cwd."""
     cwd, target = two_repos
     reason = run_hook(template.format(t=q(target.path)), cwd.path)
+    assert "cwd_only.py" in reason
+    assert "alvo.py" not in reason
+
+
+@pytest.mark.parametrize("template", [
+    "echo \"pronto; cd {t}\" && git commit -m x",
+    "echo 'x && cd {t}'; git commit -m x",
+    "printf %s \\; cd {t}; git commit -m x",
+    "echo \"a \\\" ; cd {t}\"; git commit -m x",
+])
+def test_cd_entre_aspas_ou_escapado_nao_e_comando(run_hook, two_repos, template):
+    """Thread do Kody na PR #8 (2ª rodada): `cd` dentro de string não muda o diretório."""
+    cwd, target = two_repos
+    reason = run_hook(template.format(t=target.path.as_posix()), cwd.path)
     assert "cwd_only.py" in reason
     assert "alvo.py" not in reason
 

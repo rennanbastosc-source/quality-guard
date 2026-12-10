@@ -62,6 +62,29 @@ def resolve(word: str, local: dict[str, str], base: Path) -> Path | None:
     return p if p.is_dir() else None
 
 
+def mask_quoted(text: str) -> str:
+    """`text` com o mesmo comprimento, trocando por `x` o que está entre aspas e o caractere
+    depois de `\\`: um `cd`, `;` ou `(` citado ou escapado não é shell. As posições batem com
+    `text`, então o argumento do `cd` é lido do original."""
+    out: list[str] = []
+    quote = ""
+    escaped = False
+    for ch in text:
+        if escaped:
+            out.append("x")
+            escaped = False
+        elif ch == "\\" and quote != "'":
+            out.append(ch)
+            escaped = True
+        elif quote:
+            out.append(ch if ch == quote else "x")
+            quote = "" if ch == quote else quote
+        else:
+            quote = ch if ch in "\"'" else ""
+            out.append(ch)
+    return "".join(out)
+
+
 def closed_subshells(text: str) -> list[tuple[int, int]]:
     """Trechos `( … )` que abrem e fecham dentro de `text`: o que roda neles não vaza para fora."""
     opened: list[int] = []
@@ -90,12 +113,13 @@ def target_dir(command: str, cwd: str) -> Path | None:
     local = {k: shlex.split(v)[0] if v[:1] in "\"'" else v
              for k, v in re.findall(r"(?:^|[;&\s(])(\w+)=(\"[^\"]*\"|'[^']*'|[^\s;&]+)", head)}
     here: Path | None = Path(cwd or ".")
-    closed = closed_subshells(head)
-    for m in CD_RE.finditer(head):
+    shell = mask_quoted(head)
+    closed = closed_subshells(shell)
+    for m in CD_RE.finditer(shell):
         at = m.start() + m.group(0).index("cd")   # o match começa no `(`/`;` que precede o cd
         if any(start < at < end for start, end in closed):
             continue
-        here = resolve(m.group(1) or "~", local, here)
+        here = resolve(head[m.start(1):m.end(1)] if m.group(1) else "~", local, here)
         if here is None:
             return None
     for m in GIT_C_RE.finditer(commit.group(0) if commit else ""):
