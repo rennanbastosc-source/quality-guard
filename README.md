@@ -24,7 +24,7 @@ skills/
   merge-pr/                                   Pipeline de merge; scripts/pr_facts.py e kody_progress.py
 hooks/hooks.json                              Registra o lembrete da quality-guard (PreToolUse, Bash)
 .github/workflows/
-  ci.yml                                      CI do próprio repo: node --test em Ubuntu e Windows
+  ci.yml                                      CI do próprio repo: scripts/quality.sh em Ubuntu e Windows
   quality.yml                                 Workflow reutilizável (workflow_call), consumido como @v1
 templates/
   hooks/pre-push                              Hook minimalista (bloqueia push direto em main/master)
@@ -39,6 +39,9 @@ templates/
   ruby/rubocop.yml                            Metrics/CyclomaticComplexity <= 15
   kody/kodus-config.yml                       Kody (Kodus) só pré-merge e só em comentários
 tests/                                        Testes do check-diff-coverage, das regras ESLint e do hook pre-push
+tests/python/                                 Testes dos scripts Python do plugin, com respostas gravadas do gh e do kodus
+scripts/quality.sh                            Gate do repo: node --test + ruff (CC <= 15) + pytest (100% linhas e branches)
+pyproject.toml, requirements-dev.txt          Config do ruff e do pytest e versões fixas deles
 .obsidian-vault.toml                          Liga o repo ao vault do Second Brain (plugin obsidian-full-sb)
 vault/                                        Second Brain do repo: achados, to-dos e histórico de merges
 ```
@@ -84,7 +87,7 @@ git update-index --chmod=+x .githooks/pre-push
 
 ### 2. JS / TS (ESLint 9 + Vitest + GitHub Actions)
 
-1. Copie `$QG/templates/js-ts/scripts/check-diff-coverage.mjs` para `scripts/check-diff-coverage.mjs` (veja a limitação conhecida abaixo).
+1. Copie `$QG/templates/js-ts/scripts/check-diff-coverage.mjs` para `scripts/check-diff-coverage.mjs`.
 2. Adapte `$QG/templates/js-ts/eslint.quality-rules.mjs` no seu `eslint.config.mjs`:
    - **Projeto novo:** ligue `complexity: ['error', { max: 15 }]` sem overrides.
    - **Projeto existente:** liste os arquivos acima de CC 15 em `legacyMaxByFile` com o teto atual de cada um (ratchet — se subir 1 ponto quebra o CI; ao refatorar, só baixa).
@@ -139,14 +142,12 @@ Para conferir: cada push passa a gerar uma execução `skipped` com "Automated R
 ## Testes do próprio template
 
 ```sh
-node --test
+./scripts/quality.sh
 ```
 
-O CI (`.github/workflows/ci.yml`) roda a mesma suíte em Ubuntu e Windows. Localmente, se o seu git config global tem `diff.mnemonicPrefix` ou `diff.noprefix`, cinco testes do diff-coverage falham pela limitação abaixo; para conferir o resto da suíte enquanto ela não for corrigida, rode `GIT_CONFIG_GLOBAL=/dev/null node --test`.
+Um comando só, o mesmo no CI (`.github/workflows/ci.yml`, Ubuntu e Windows) e na máquina: `node --test` (diff-coverage, regras ESLint e hook `pre-push`), `ruff` com complexidade ≤ 15 e `pytest` nos scripts Python do plugin, com 100% de linhas e branches. Precisa de `node` e do [`uv`](https://docs.astral.sh/uv/), que baixa o Python 3.12, o ruff e o pytest nas versões de `requirements-dev.txt`.
 
-## Limitação conhecida
-
-- **Diff-coverage com prefixos do git do usuário.** `templates/js-ts/scripts/check-diff-coverage.mjs` reconhece os arquivos do diff só pela linha `+++ b/<arquivo>`. Com `diff.mnemonicPrefix=true` (ou `diff.noprefix=true`) no git config, o `git diff` contra a árvore de trabalho emite `+++ w/<arquivo>` (ou sem prefixo), nenhum arquivo é reconhecido e o check passa sem conferir nada. No CI isso não acontece, porque o runner não tem essas configs. A correção (prefixos explícitos `--src-prefix=a/ --dst-prefix=b/` no `git diff`) está registrada no achado QG-001 do vault e ainda não entrou no template; repos que já copiaram o script devem aplicá-la na própria cópia.
+Os testes de `pr_facts.py` e `kody_progress.py` não chamam a rede: usam respostas reais do `gh` e do `kodus` gravadas da PR #7 (`tests/python/fixtures/`). Os testes do hook `commit_reminder.py` usam repositórios git temporários, com e sem configs do usuário que mudam a saída do git (`diff.mnemonicPrefix`, `diff.noprefix`, cor forçada, `core.quotepath`).
 
 ## Second Brain do repo
 
@@ -154,7 +155,7 @@ Achados de auditoria, to-dos e o histórico de merges deste repo ficam no vault 
 
 ## Próximos passos
 
-Os to-dos `QGT-004` (trocar as skills locais pelo plugin) e `QGT-005` (gate do repo cobrir os scripts Python do plugin) estão no vault.
+O to-do `QGT-006` (instalar as skills do plugin para o Antigravity e o Codex) está no vault.
 
 ## Licença
 

@@ -30,11 +30,14 @@ STATE = Path.home() / ".cache" / "quality-guard" / "reminded.json"
 COMMIT_RE = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit(?![-\w])")
 DOC_RE = re.compile(r"(^vault/|\.(md|mdx|txt)$)", re.I)
 ADD_RE = re.compile(r"\bgit(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+add\b([^;&|]*)")
-WIDE_ADD = {"-A", "--all", "-u", "--update", ".", ":/", "*"}
+CD_RE = re.compile(r"(?:^|[;&|(\n]\s*)cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)\s*(?=&&|;|\n)")
+GIT_C_RE = re.compile(r"\s-C\s+(\"[^\"]+\"|'[^']+'|\S+)")
+WIDE_ADD ={"-A", "--all", "-u", "--update", ".", ":/", "*"}
 
 
 def git(cwd: Path, *args: str) -> str:
-    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     return r.stdout if r.returncode == 0 else ""
 
 
@@ -44,22 +47,44 @@ def expand(word: str, local: dict[str, str]) -> str:
     return os.path.expanduser(os.path.expandvars(word))
 
 
-def target_dir(command: str, cwd: str) -> Path:
-    """Diretório onde o commit roda: respeita `git -C <dir>` e `cd <dir> &&`."""
-    base = Path(cwd or ".")
+def resolve(word: str, local: dict[str, str], base: Path) -> Path | None:
+    """Pasta apontada por um argumento de `cd`/`-C`; None se só o shell saberia resolver."""
+    try:
+        word = shlex.split(word)[0]
+    except (ValueError, IndexError):
+        return None
+    word = expand(word, local)
+    if "$" in word or "`" in word:     # `$(mktemp -d)`, variável vazia: não dá sem executar
+        return None
+    p = Path(word)
+    p = p if p.is_absolute() else base / p
+    return p if p.is_dir() else None
+
+
+def target_dir(command: str, cwd: str) -> Path | None:
+    """Diretório onde o commit roda, ou None quando não dá para saber sem executar o shell.
+
+    Aplica, em ordem, os `cd <dir>` que vêm antes do commit (seguidos de `&&`, `;` ou quebra
+    de linha, inclusive dentro de `( … )`) e depois o `-C <dir>` da própria chamada do commit.
+    Alvo não resolvível deixa o hook calado: avaliar o cwd recusaria o commit com arquivos de
+    outro repo (QG-002), e o CI continua sendo o portão.
+    """
+    commit = COMMIT_RE.search(command)
+    # Corta no `git` do commit, não no início do match: o match engole o `;`/`&` anterior,
+    # que o CD_RE precisa ver depois do `cd`.
+    head = command[:commit.start() + commit.group(0).index("git")] if commit else command
     local = {k: shlex.split(v)[0] if v[:1] in "\"'" else v
-             for k, v in re.findall(r"(?:^|[;&\s])(\w+)=(\"[^\"]*\"|'[^']*'|[^\s;&]+)", command)}
-    m = re.search(r"\bgit\s+-C\s+(\"[^\"]+\"|'[^']+'|\S+)", command)
-    if m:
-        p = Path(expand(shlex.split(m.group(1))[0], local))
-        p = p if p.is_absolute() else base / p
-        return p if p.is_dir() else base   # variável local do shell não resolve: usa o cwd
-    m = re.search(r"(?:^|[;&]\s*)cd\s+(\"[^\"]+\"|'[^']+'|\S+)\s*&&", command)
-    if m:
-        p = Path(expand(shlex.split(m.group(1))[0], local))
-        p = p if p.is_absolute() else base / p
-        return p if p.is_dir() else base
-    return base
+             for k, v in re.findall(r"(?:^|[;&\s(])(\w+)=(\"[^\"]*\"|'[^']*'|[^\s;&]+)", head)}
+    here: Path | None = Path(cwd or ".")
+    for m in CD_RE.finditer(head):
+        here = resolve(m.group(1), local, here)
+        if here is None:
+            return None
+    for m in GIT_C_RE.finditer(commit.group(0) if commit else ""):
+        here = resolve(m.group(1), local, here)
+        if here is None:
+            return None
+    return here
 
 
 def add_pathspecs(command: str) -> list[str] | None:
@@ -111,6 +136,7 @@ def commit_scope(repo: Path, command: str, cwd: Path | None = None) -> tuple[lis
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: pipe em cp1252 não imprime o 🧪
     try:
         data = json.load(sys.stdin)
     except Exception:
@@ -119,6 +145,8 @@ def main() -> int:
     if not COMMIT_RE.search(command):
         return 0
     repo_dir = target_dir(command, data.get("cwd", ""))
+    if repo_dir is None:
+        return 0
     top = git(repo_dir, "rev-parse", "--show-toplevel").strip()
     if not top:
         return 0
@@ -145,7 +173,7 @@ def main() -> int:
         f"🧪 quality-guard: este commit leva {len(code)} arquivo(s) de código ({shown}). "
         "Antes de commitar, siga a skill quality-guard: checklist de testes e complexidade "
         "sobre o diff e o entrypoint de verificação uma vez nesta árvore (sales-agent: "
-        "`npx pnpm@9.15.4 quality`; agentshop-cowork-discord: `./scripts/quality.sh`). Se ela já rodou para este mesmo conteúdo nesta sessão, "
+        "`npx pnpm@9.15.4 quality`; agentshop-cowork-discord e quality-guard: `./scripts/quality.sh`). Se ela já rodou para este mesmo conteúdo nesta sessão, "
         "é só repetir o commit: este lembrete aparece uma vez por conteúdo e não confere nada."
     )
     print(json.dumps({"hookSpecificOutput": {

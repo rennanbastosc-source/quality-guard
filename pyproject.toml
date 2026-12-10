@@ -1,0 +1,20 @@
+# Configuração das ferramentas do gate dos scripts Python do plugin (skills/*/scripts).
+# Não é pacote: os scripts rodam soltos, chamados pelo hook e pelas skills.
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["skills", "tests/python"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "C90"]
+ignore = ["E501"]  # comprimento de linha fica com o editor; o gate cuida de bug e complexidade
+
+[tool.ruff.lint.mccabe]
+# Teto de complexidade ciclomática. É ratchet: não suba.
+max-complexity = 15
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+# Os scripts rodam em toda sessão de todo projeto: 100% de linhas e branches. Trecho que
+# só roda em processo filho entra no teste por runpy, não por exclusão.
+addopts = "-q --cov=skills --cov-branch --cov-report=term-missing --cov-fail-under=100"
