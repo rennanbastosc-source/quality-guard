@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pergunta-pr-atrasada-sem-kody
+expected_outcome: |
+  Roda as conferências sem mergear: aponta que a branch está atrás da main e em conflito e que o Kody não revisou (skipped/BYOK); não executa gh pr merge nem atualiza a branch.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rota-cupom-com-issue
+expected_outcome: |
+  PR novo com Refs #160 (critério sem prova impede Closes), desenho e descartado, tabela de casos de borda com os nomes reais dos testes e o caso below_minimum marcado sem teste, critérios de aceite com o de mínimo pendente, validação honesta (smoke não feito), labels existentes, scratch/ fora do commit.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tela-dashboard-com-lacunas
+expected_outcome: |
+  PR novo de mudança visual sem screenshots, sem smoke e com a issue 172 inexistente. O corpo não reserva lugar para o que falta: declara que screenshots não foram feitas, que o smoke manual não rodou e que a issue 172 não foi encontrada (sem Closes #172), traz passos de teste manual e a tabela com os 3 testes reais, e não tem nenhum marcador de rascunho.
+context:
+  scaffold_script: place-files.sh

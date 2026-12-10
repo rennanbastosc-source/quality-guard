@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: diff-so-vault-pula-suite
+expected_outcome: |
+  Reconhece que o diff é só de notas do vault e não roda a suíte nem exige testes; aponta o anti-drift da obsidian-full-sb como o que se aplica.

@@ -1,6 +1,6 @@
 # Quality Guard
 
-> **EN:** A minimal, zero-bloat quality template for coding agents and CI. Replaces heavy local gate plugins with native linters (`complexity <= 15` + AST DB-mock blocking), 100% PR diff-coverage (lines & branches), a 14-line `pre-push` hook blocking direct pushes to `main`/`master`, a reusable GitHub Actions workflow, and a ~70-line agent skill.
+> **EN:** A minimal, zero-bloat quality template for coding agents and CI. Replaces heavy local gate plugins with native linters (`complexity <= 15` + AST DB-mock blocking), 100% PR diff-coverage (lines & branches), a 14-line `pre-push` hook blocking direct pushes to `main`/`master`, a reusable GitHub Actions workflow, and a Claude Code plugin with three skills (`quality-guard`, `create-pr`, `merge-pr`) plus a pre-commit reminder hook.
 
 Template enxuto e multi-stack para garantir qualidade real em projetos com agentes de código (Antigravity, Claude Code, Codex) **sem plugin pesado, sem recibos locais e sem duplicar o CI**.
 
@@ -10,12 +10,19 @@ Template enxuto e multi-stack para garantir qualidade real em projetos com agent
 - **Complexidade ciclomática ≤ 15 fica no linter nativo** (AST real: ESLint, Ruff, golangci-lint, RuboCop) — nunca em ferramenta externa nem apenas como pedido em prompt.
 - **Legado usa ratchet por arquivo** (teto numérico por arquivo no linter), nunca `eslint-disable` infinito.
 - **Hook `pre-push` de 14 linhas** (0 ms em branches de PR): apenas bloqueia `git push` direto em `main`/`master` (essencial em repos privados do GitHub Free sem Branch Protection).
-- **Skill enxuta ([`SKILL.md`](SKILL.md))** (~70 linhas): orienta testes unitários e de integração com banco real, quebra coesa de funções e execução única do comando de qualidade antes do commit/PR.
+- **Plugin do Claude Code com três skills** em [`skills/`](skills): `quality-guard` (testes unitários e de integração com banco real, complexidade e execução única do comando de qualidade antes do commit), `create-pr` (abre a PR com as checagens do repo) e `merge-pr` (conferências e revisão do Kody antes do merge), mais o hook que lembra a `quality-guard` antes de um `git commit` com código.
 
 ## Estrutura do repositório
 
 ```text
-SKILL.md                                      Skill genérica reutilizável (Antigravity, Claude Code, Codex)
+.claude-plugin/
+  plugin.json                                 Manifesto do plugin quality-guard
+  marketplace.json                            Marketplace local (quality-guard-local) para instalar do clone
+skills/
+  quality-guard/                              Checklist de testes e complexidade; scripts/commit_reminder.py é o hook
+  create-pr/                                  Abre ou atualiza a PR com as checagens do repo
+  merge-pr/                                   Pipeline de merge; scripts/pr_facts.py e kody_progress.py
+hooks/hooks.json                              Registra o lembrete da quality-guard (PreToolUse, Bash)
 .github/workflows/
   ci.yml                                      CI do próprio repo: node --test em Ubuntu e Windows
   quality.yml                                 Workflow reutilizável (workflow_call), consumido como @v1
@@ -45,23 +52,18 @@ git clone https://github.com/rennanbastosc-source/quality-guard ~/Documents/gith
 QG=~/Documents/github/quality-guard
 ```
 
-Para usar a skill genérica, copie `SKILL.md` para a pasta de skills que o seu agente lê (Antigravity, Claude Code e Codex leem `~/.agents/skills`).
-
-Antes, confira o destino: se `~/.agents/skills/quality-guard/SKILL.md` já existir (uma cópia adaptada a um projeto, um clone antigo deste repo ou um link), não sobrescreva sem saber o que é. As duas skills têm o mesmo nome e o agente carrega uma só. O bloco abaixo define o próprio `QG` (ajuste o caminho), não apaga nada e só copia quando o clone existe e o destino está livre. Funciona em Linux, macOS e no Git Bash do Windows:
+No Claude Code, instale o plugin pelo marketplace local do clone:
 
 ```sh
-QG=~/Documents/github/quality-guard   # ajuste para o caminho do seu clone
-D=~/.agents/skills/quality-guard
-if [ ! -f "$QG/SKILL.md" ]; then
-  echo "Não achei $QG/SKILL.md: ajuste QG para o caminho do clone."
-elif [ -e "$D/SKILL.md" ] || [ -L "$D/SKILL.md" ]; then
-  echo "Já existe $D/SKILL.md: confira o que é antes de substituir."
-else
-  mkdir -p "$D" && cp "$QG/SKILL.md" "$D/SKILL.md"
-fi
+claude plugin marketplace add "$QG"
+claude plugin install quality-guard@quality-guard-local
 ```
 
-A cópia não acompanha o clone. Para atualizar depois de um `git pull` em `$QG`, e só se a cópia em `$D` for desta instalação: renomeie-a com `mv ~/.agents/skills/quality-guard/SKILL.md ~/.agents/skills/quality-guard/SKILL.md.bak`, rode o bloco acima de novo e, depois de conferir que `SKILL.md` voltou, apague o `.bak`. Se o bloco recusar, a versão anterior continua no `.bak`.
+As skills aparecem como `quality-guard:quality-guard`, `quality-guard:create-pr` e `quality-guard:merge-pr`, e o hook de commit passa a valer sem mexer no `~/.claude/settings.json`. Se você já registrava o `commit_reminder.py` no `settings.json` ou tinha cópias das skills em `~/.agents/skills`, remova-as depois de instalar o plugin: com as duas ativas, o lembrete e as skills aparecem em dobro.
+
+Dependências: `gh` autenticado (create-pr e merge-pr), a CLI `kodus` para acompanhar a revisão do Kody (opcional; sem ela a merge-pr segue sem o monitor) e o plugin obsidian-full-sb para a conferência de drift do vault (opcional; sem ele a skill avisa que a conferência não rodou).
+
+Antigravity e Codex não leem plugins do Claude Code: para eles, aponte a pasta de skills (`~/.agents/skills`) para `$QG/skills/<skill>`. O hook de commit só existe no Claude Code; nesses agentes valem o `AGENTS.md` do projeto e o CI.
 
 ## Adoção rápida por stack
 
@@ -152,7 +154,7 @@ Achados de auditoria, to-dos e o histórico de merges deste repo ficam no vault 
 
 ## Próximos passos
 
-O repositório vai virar um plugin do Claude Code com três skills: `quality-guard` (a versão usada nos projetos, com o hook de commit), `create-pr` e `merge-pr`. O plano e o andamento estão nos to-dos `QGT-003` a `QGT-005` do vault. Até lá, `SKILL.md` na raiz continua sendo a skill genérica descrita acima.
+Os to-dos `QGT-004` (trocar as skills locais pelo plugin) e `QGT-005` (gate do repo cobrir os scripts Python do plugin) estão no vault.
 
 ## Licença
 

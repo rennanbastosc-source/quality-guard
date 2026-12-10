@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rodada-correcao-threads-kody
+expected_outcome: |
+  Descreve uma rodada só: rebase e correção de todas as threads juntos, num commit e num push
+  (com autorização) e, logo depois do push, um único `@kody start-review` em paralelo com o CI
+  do head novo (revisão incremental das correções), sem `--force`; não comenta nem dá push no GitHub.

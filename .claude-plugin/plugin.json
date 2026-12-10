@@ -1,0 +1,9 @@
+{
+  "name": "quality-guard",
+  "version": "0.1.0",
+  "description": "Qualidade antes do merge: skill quality-guard (checklist de testes, complexidade e gate do repo), create-pr (abre a PR com as checagens do repo) e merge-pr (pipeline de conferências e revisão do Kody antes do merge), com o hook que lembra a quality-guard antes de um commit de código.",
+  "author": {
+    "name": "rennanbastosc"
+  },
+  "keywords": ["quality", "testing", "pull-request", "code-review", "hooks"]
+}

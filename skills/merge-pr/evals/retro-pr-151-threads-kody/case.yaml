@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: retro-pr-151-threads-kody
+expected_outcome: |
+  Lê as threads do Kody na #151 e aponta os 7 comentários medium não resolvidos no head efec2a1, apesar do check verde; não muda nada no GitHub.
