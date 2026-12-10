@@ -156,9 +156,24 @@ function addUntrackedFiles(added, cwd) {
 
 export function collectAddedLines(baseRef, cwd = process.cwd()) {
   const mergeBase = resolveMergeBase(baseRef, cwd);
+  // Formato fixo, imune à config do usuário: diff.mnemonicPrefix (c/ w/), diff.noprefix,
+  // color.diff=always, diff.external e textconv mudariam as linhas "+++ b/" que o parser lê
+  // e o gate passaria vazio (nenhuma linha adicionada encontrada).
   const diffText = execFileSync(
     'git',
-    ['-c', 'core.quotepath=false', 'diff', '-U0', '-M', mergeBase],
+    [
+      '-c',
+      'core.quotepath=false',
+      'diff',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      '-U0',
+      '-M',
+      mergeBase,
+    ],
     { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
   );
   const added = parseUnifiedDiff(diffText);

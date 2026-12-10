@@ -83,6 +83,44 @@ test('catches uncommitted working-tree edits and untracked files before commit',
   }
 });
 
+test('ignores user git config that changes diff prefixes, color or external diff', () => {
+  const { dir, git, cleanup } = makeTempRepo();
+  try {
+    for (const [key, value] of [
+      ['diff.mnemonicPrefix', 'true'],
+      ['diff.noprefix', 'true'],
+      ['color.diff', 'always'],
+      ['color.ui', 'always'],
+      ['diff.external', 'false'],
+    ]) {
+      git('config', key, value);
+    }
+    writeFileSync(
+      path.join(dir, 'src/base.ts'),
+      'export let count = 0;\nexport const committed = 1;\n',
+    );
+    git('add', '.');
+    git('commit', '-m', 'committed change');
+    writeFileSync(
+      path.join(dir, 'src/base.ts'),
+      'export let count = 0;\nexport const committed = 1;\nexport const local = 2;\n',
+    );
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(
+      path.join(dir, 'coverage/lcov.info'),
+      ['SF:src/base.ts', 'DA:1,1', 'DA:2,0', 'DA:3,0', 'end_of_record'].join('\n'),
+    );
+    const res = runChecker(dir, ['coverage/lcov.info', 'main']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stderr, /src\/base\.ts:2 — linha adicionada sem cobertura/);
+    assert.match(res.stderr, /src\/base\.ts:3 — linha adicionada sem cobertura/);
+    assert.doesNotMatch(res.stderr, /src\/base\.ts:1 /);
+    assert.match(res.stderr, /\(2 pendência\(s\) contra main\)/);
+  } finally {
+    cleanup();
+  }
+});
+
 test('handles lines starting with ++ and ++ <space> inside hunks without off-by-one', () => {
   const sampleDiff = [
     'diff --git a/src/inc.ts b/src/inc.ts',
