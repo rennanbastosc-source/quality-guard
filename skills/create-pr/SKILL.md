@@ -235,7 +235,8 @@ git diff --name-status origin/main...HEAD
 ## 4. Push e PR
 
 Escreva o corpo num arquivo novo, no scratchpad desta sessão, com nome que inclua a branch e
-a hora (ex.: `<scratchpad>/pr-body-<branch>-<AAAAMMDD-HHMMSS>.md`). Nos comandos abaixo,
+a hora, com `/` da branch trocada por `-` para não virar subpasta (ex.: `feat/qdg-003` →
+`<scratchpad>/pr-body-feat-qdg-003-<AAAAMMDD-HHMMSS>.md`). Nos comandos abaixo,
 `<corpo>` é esse caminho **literal**, repetido em cada bloco: cada chamada do Bash abre um shell
 novo, então uma variável definida num bloco (`body=...`) chega vazia no seguinte.
 

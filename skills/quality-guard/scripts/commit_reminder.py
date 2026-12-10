@@ -15,6 +15,8 @@ continua sendo o portão. Mudou o conteúdo do commit, o lembrete volta uma vez.
 
 Estado: ~/.cache/quality-guard/reminded.json (último conteúdo lembrado por repositório).
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import os
