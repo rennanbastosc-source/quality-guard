@@ -40,6 +40,7 @@ templates/
   kody/kodus-config.yml                       Kody (Kodus) só pré-merge e só em comentários
 tests/                                        Testes do check-diff-coverage, das regras ESLint e do hook pre-push
 tests/python/                                 Testes dos scripts Python do plugin, com respostas gravadas do gh e do kodus
+scripts/install-antigravity.sh                Liga as skills do plugin ao Antigravity (links para este clone)
 scripts/quality.sh                            Gate do repo: node --test + ruff (CC <= 15) + pytest (100% linhas e branches)
 pyproject.toml, requirements-dev.txt          Config do ruff e do pytest e versões fixas deles
 .obsidian-vault.toml                          Liga o repo ao vault do Second Brain (plugin obsidian-full-sb)
@@ -66,7 +67,16 @@ As skills aparecem como `quality-guard:quality-guard`, `quality-guard:create-pr`
 
 Dependências: `gh` autenticado (create-pr e merge-pr), a CLI `kodus` para acompanhar a revisão do Kody (opcional; sem ela a merge-pr segue sem o monitor) e o plugin obsidian-full-sb para a conferência de drift do vault (opcional; sem ele a skill avisa que a conferência não rodou).
 
-Antigravity e Codex não leem plugins do Claude Code: para eles, aponte a pasta de skills (`~/.agents/skills`) para `$QG/skills/<skill>`. O hook de commit só existe no Claude Code; nesses agentes valem o `AGENTS.md` do projeto e o CI.
+No Antigravity, ligue as três skills ao clone:
+
+```sh
+"$QG/scripts/install-antigravity.sh"            # cria ou corrige os links em ~/.gemini/config/skills
+"$QG/scripts/install-antigravity.sh" --check    # confere sem mexer (sai 1 se faltar algum)
+```
+
+Os links apontam para `$QG/skills/<skill>`, então um `git pull` no clone atualiza o Antigravity junto, sem reinstalar. O script corrige link quebrado ou apontando para outro lugar, e nunca sobrescreve uma pasta de verdade com o nome da skill: ele avisa, e a cópia manual sai por decisão sua. `--uninstall` remove só os links deste clone. Só as skills vão para o Antigravity: o hook de commit é do Claude Code, e lá valem o `AGENTS.md` do projeto e o CI. O `agy plugin install` também importa plugins do Claude Code, mas copia o plugin para `~/.gemini/config/plugins`, e cada atualização exigiria reinstalar.
+
+O Codex ainda não tem instalação documentada (to-do `QGT-007`).
 
 ## Adoção rápida por stack
 
@@ -155,7 +165,7 @@ Achados de auditoria, to-dos e o histórico de merges deste repo ficam no vault 
 
 ## Próximos passos
 
-O to-do `QGT-006` (instalar as skills do plugin para o Antigravity e o Codex) está no vault.
+O to-do `QGT-007` (instalar as skills do plugin para o Codex) está no vault.
 
 ## Licença
 
