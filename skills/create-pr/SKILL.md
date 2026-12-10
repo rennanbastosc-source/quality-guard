@@ -234,16 +234,22 @@ git diff --name-status origin/main...HEAD
 
 ## 4. Push e PR
 
+Escreva o corpo num arquivo novo, no scratchpad desta sessão, com nome que inclua a branch e
+a hora (ex.: `<scratchpad>/pr-body-<branch>-<AAAAMMDD-HHMMSS>.md`). Nos comandos abaixo,
+`<corpo>` é esse caminho **literal**, repetido em cada bloco: cada chamada do Bash abre um shell
+novo, então uma variável definida num bloco (`body=...`) chega vazia no seguinte.
+
 ```bash
-body=$(mktemp --suffix=.md)        # arquivo novo a cada PR; escreva o corpo nele
 git push -u origin HEAD            # só use --force-with-lease com autorização explícita (nunca --force)
-gh pr create --base main --title "<título>" --body-file "$body" [--label <label>…]
+gh pr create --base main --title "<título>" --body-file "<corpo>" [--label <label>…]
 gh pr view --json number,url,title,body,labels   # confira que título e corpo são os desta entrega
 ```
 
 Use `--body-file`, nunca `--body "..."`: crase, aspas e `$` quebram no shell. O
-arquivo é sempre novo (`mktemp`), nunca um nome fixo como `pr-body.md`: outra
-sessão rodando ao mesmo tempo pode ter deixado um arquivo com esse nome.
+arquivo é sempre novo, nunca um nome fixo como `pr-body.md`: outra sessão rodando ao
+mesmo tempo pode ter deixado um arquivo com esse nome. Sem scratchpad, crie o arquivo com
+`mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX"` (funciona no GNU e no macOS; `--suffix` é só GNU)
+e use o caminho impresso.
 
 **Título**: conventional commit PT-BR, igual ao commit principal.
 
@@ -340,9 +346,9 @@ novo:
 
 ```bash
 gh pr view --json body --jq .body \
-  | sed -n '/<!-- kody-pr-summary:start -->/,/<!-- kody-pr-summary:end -->/p' > "$body.bot"
-[ -s "$body.bot" ] && { printf '\n' >> "$body"; cat "$body.bot" >> "$body"; }
-gh pr edit --body-file "$body"
+  | sed -n '/<!-- kody-pr-summary:start -->/,/<!-- kody-pr-summary:end -->/p' > "<corpo>.bot"
+[ -s "<corpo>.bot" ] && { printf '\n' >> "<corpo>"; cat "<corpo>.bot" >> "<corpo>"; }
+gh pr edit --body-file "<corpo>"
 ```
 
 Se o corpo atual tiver outro bloco entre marcadores `<!-- …:start -->` /

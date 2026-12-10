@@ -67,7 +67,7 @@ def main():
     checks = []
     for c in runs:
         state = c["conclusion"] if c["status"] == "completed" else "pending"
-        checks.append({"name": c["name"], "kind": "check_run", "app": c["app"]["slug"], "state": state})
+        checks.append({"name": c["name"], "kind": "check_run", "app": (c.get("app") or {}).get("slug"), "state": state})
     for s in statuses:
         checks.append({"name": s["context"], "kind": "status", "app": None,
                        "state": {"success": "success", "pending": "pending"}.get(s["state"], "failure")})
@@ -101,7 +101,10 @@ def main():
             "title": title.group(1) if title else c["body"][:120],
             "on_head": commit == sha, "commit": commit[:7], "url": c["url"],
         })
-    comments = gh_json("api", f"repos/{repo}/issues/{n}/comments?per_page=100") or []
+    # Paginado: numa PR com mais de 100 comentários, o pedido de revisão mais recente fica
+    # nas páginas seguintes, e sem ele o needs_request pediria outra revisão paga.
+    pages = gh_json("api", "--paginate", "--slurp", f"repos/{repo}/issues/{n}/comments?per_page=100") or []
+    comments = [c for page in pages for c in page]
     summaries = [{"created_at": c["created_at"], "head": c["body"].strip().splitlines()[0][:100]}
                  for c in comments if a.kody_login in c["user"]["login"]]
     # Pedidos de revisão (@kody start-review / @kody review). Com a revisão automática desligada

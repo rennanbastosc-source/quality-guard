@@ -27,6 +27,8 @@ from pathlib import Path
 STATE = Path.home() / ".cache" / "quality-guard" / "reminded.json"
 COMMIT_RE = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit(?![-\w])")
 DOC_RE = re.compile(r"(^vault/|\.(md|mdx|txt)$)", re.I)
+ADD_RE = re.compile(r"\bgit(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+add\b([^;&|]*)")
+WIDE_ADD = {"-A", "--all", "-u", "--update", ".", ":/", "*"}
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -58,16 +60,45 @@ def target_dir(command: str, cwd: str) -> Path:
     return base
 
 
-def commit_scope(repo: Path, command: str) -> tuple[list[str], str]:
+def add_pathspecs(command: str) -> list[str] | None:
+    """Caminhos dos `git add` do comando; None quando algum add pega a árvore toda
+    (`.`, `-A`, `-u`, `:/`) ou não dá para ler os argumentos."""
+    paths: list[str] = []
+    for m in ADD_RE.finditer(command):
+        try:
+            words = shlex.split(m.group(1))
+        except ValueError:
+            return None
+        if any(w in WIDE_ADD for w in words):
+            return None
+        args = [w for w in words if not w.startswith("-")]
+        if not args:
+            return None
+        paths += args
+    return paths
+
+
+def commit_scope(repo: Path, command: str, cwd: Path | None = None) -> tuple[list[str], str]:
     """Arquivos que o commit vai levar e uma impressão digital do conteúdo deles."""
     staged = git(repo, "diff", "--cached", "--name-only", "-z").split("\0")
     fingerprint = git(repo, "write-tree").strip()
     all_flag = re.search(r"\bcommit\b[^;&|]*\s(-a\b|--all\b|-\w*a\w*\b)", command)
     # `git add … && git commit` no mesmo comando: o hook roda antes do add, então o que vai
-    # ser preparado ainda não está no índice. Aproxima pelo que está modificado ou novo.
-    if re.search(r"\bgit\s+add\b", command):
-        staged += git(repo, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
-        all_flag = True
+    # ser preparado ainda não está no índice. Com caminhos explícitos, pergunta ao git só por
+    # eles (pasta e glob incluídos); com `.`/`-A`/`-u`, aproxima pela árvore toda.
+    if ADD_RE.search(command):
+        specs = add_pathspecs(command)
+        if specs is None:
+            staged += git(repo, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
+            all_flag = True
+        else:
+            where = cwd or repo
+            prefix = git(where, "rev-parse", "--show-prefix").strip()
+            for args in (("ls-files", "--others", "--exclude-standard", "-z"),
+                         ("diff", "--name-only", "-z", "--relative")):
+                out = git(where, *args, "--", *specs).split("\0")
+                staged += [prefix + f for f in out if f]
+            fingerprint += hashlib.sha1(git(where, "diff", "--", *specs).encode()).hexdigest()
     if all_flag:
         unstaged = git(repo, "diff", "--name-only", "-z").split("\0")
         staged += unstaged
@@ -90,7 +121,7 @@ def main() -> int:
     if not top:
         return 0
     repo = Path(top)
-    files, fp = commit_scope(repo, command)
+    files, fp = commit_scope(repo, command, repo_dir)
     code = [f for f in files if not DOC_RE.search(f)]
     if not code:
         return 0
