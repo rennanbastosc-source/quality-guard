@@ -126,3 +126,79 @@ def test_opcao_desconhecida_sai_2(dest):
     code, _, err = run(dest, "--forca")
     assert code == 2
     assert err.startswith("uso: ")
+
+
+sem_root = pytest.mark.skipif(
+    hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignora permissão de pasta"
+)
+
+
+def test_skill_ausente_no_clone_nao_vira_link_quebrado(tmp_path, dest):
+    """Thread do Kody na PR #9: o install não liga nem chama de ok uma skill que o clone não tem."""
+    clone = tmp_path / "clone"
+    (clone / "scripts").mkdir(parents=True)
+    (clone / "scripts" / SCRIPT.name).write_text(SCRIPT.read_text())
+    for s in ("quality-guard", "create-pr"):
+        (clone / "skills" / s).mkdir(parents=True)
+    env = {**os.environ, "AGY_SKILLS_DIR": str(dest)}
+    r = subprocess.run(["bash", str(clone / "scripts" / SCRIPT.name)],
+                       capture_output=True, text=True, env=env)
+    assert r.returncode == 1
+    assert "ausente  merge-pr" in r.stderr
+    assert not (dest / "merge-pr").is_symlink()
+    assert (dest / "quality-guard").is_symlink()
+    assert (dest / "create-pr").is_symlink()
+
+
+@sem_root
+def test_falha_ao_criar_link_sai_1(dest):
+    """Thread do Kody na PR #9: `ln` que falha não passa por sucesso."""
+    dest.mkdir()
+    dest.chmod(0o555)
+    try:
+        code, out, err = run(dest)
+    finally:
+        dest.chmod(0o755)
+    assert code == 1
+    assert err.count("falhou   ") == 3
+    assert "criado" not in out
+
+
+@sem_root
+def test_falha_ao_corrigir_link_sai_1(dest):
+    dest.mkdir()
+    (dest / "merge-pr").symlink_to("/tmp/outro-clone/skills/merge-pr")
+    dest.chmod(0o555)
+    try:
+        code, out, err = run(dest)
+    finally:
+        dest.chmod(0o755)
+    assert code == 1
+    assert "falhou   merge-pr: não consegui corrigir" in err
+    assert "corrigido" not in out
+
+
+@sem_root
+def test_falha_ao_criar_a_pasta_de_skills_sai_1(dest):
+    dest.parent.chmod(0o555)
+    try:
+        code, out, err = run(dest)
+    finally:
+        dest.parent.chmod(0o755)
+    assert code == 1
+    assert "não consegui criar" in err
+    assert out == ""
+
+
+@sem_root
+def test_falha_ao_remover_link_sai_1(dest):
+    run(dest)
+    dest.chmod(0o555)
+    try:
+        code, out, err = run(dest, "--uninstall")
+    finally:
+        dest.chmod(0o755)
+    assert code == 1
+    assert err.count("falhou   ") == 3
+    assert "removido" not in out
+    assert (dest / "quality-guard").is_symlink()

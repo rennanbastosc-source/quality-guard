@@ -27,7 +27,13 @@ if [ ! -d "$(dirname "$DEST")" ]; then
   echo "Antigravity não encontrado: $(dirname "$DEST") não existe (instale e abra o Antigravity antes)." >&2
   exit 1
 fi
-[ "$MODE" = install ] && mkdir -p "$DEST"
+if [ "$MODE" = install ] && ! mkdir -p "$DEST"; then
+  echo "não consegui criar $DEST" >&2
+  exit 1
+fi
+
+# Um comando de escrita que falha marca a saída 1 em vez de passar por sucesso.
+fail() { echo "falhou   $1" >&2; status=1; }
 
 status=0
 for s in "${SKILLS[@]}"; do
@@ -39,7 +45,7 @@ for s in "${SKILLS[@]}"; do
   case "$MODE" in
     --uninstall)
       if [ -L "$link" ] && [ "$current" = "$target" ]; then
-        rm "$link" && echo "removido  $s"
+        if rm "$link"; then echo "removido  $s"; else fail "$s: não consegui remover $link"; fi
       else
         echo "ignorado  $s (não é link para este clone)"
       fi
@@ -53,15 +59,18 @@ for s in "${SKILLS[@]}"; do
       fi
       ;;
     install)
-      if [ -L "$link" ] && [ "$current" = "$target" ]; then
+      if [ ! -d "$target" ]; then
+        echo "ausente  $s: $target não existe neste clone; nada foi ligado" >&2
+        status=1
+      elif [ -L "$link" ] && [ "$current" = "$target" ]; then
         echo "ok       $s"
       elif [ -L "$link" ]; then
-        ln -sfn "$target" "$link" && echo "corrigido $s (apontava para $current)"
+        if ln -sfn "$target" "$link"; then echo "corrigido $s (apontava para $current)"; else fail "$s: não consegui corrigir $link"; fi
       elif [ -e "$link" ]; then
         echo "recusado $s: $link é uma pasta ou arquivo de verdade, não um link; apague ou mova a cópia e rode de novo" >&2
         status=1
       else
-        ln -s "$target" "$link" && echo "criado   $s -> $target"
+        if ln -s "$target" "$link"; then echo "criado   $s -> $target"; else fail "$s: não consegui criar $link"; fi
       fi
       ;;
   esac
