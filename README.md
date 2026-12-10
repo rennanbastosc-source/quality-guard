@@ -30,6 +30,7 @@ templates/
     ci-workflow-snippet.yml                   Job CI com Ruff + pytest + diff-cover
   go/golangci.yml                             gocyclo/cyclop <= 15
   ruby/rubocop.yml                            Metrics/CyclomaticComplexity <= 15
+  kody/kodus-config.yml                       Kody (Kodus) só pré-merge e só em comentários
 tests/                                        Testes do check-diff-coverage, das regras ESLint e do hook pre-push
 .obsidian-vault.toml                          Liga o repo ao vault do Second Brain (plugin obsidian-full-sb)
 vault/                                        Second Brain do repo: achados, to-dos e histórico de merges
@@ -112,6 +113,26 @@ jobs:
 ```
 
 O check aparece como `<job do caller> / Quality` (no exemplo, `quality / Quality`); use esse nome nos required checks do ruleset.
+
+### 6. Review do Kody (Kodus) só pré-merge
+
+O Kody é BYOK (cada revisão é uma chamada paga ao LLM e leva de 5 a 30 min), então ele não revisa a cada push nem no pre-push: a revisão acontece uma vez, na nuvem e dentro da PR, quando ela vai ser mergeada.
+
+```sh
+cp "$QG/templates/kody/kodus-config.yml" kodus-config.yml
+```
+
+1. Ligue **Prefer kodus-config.yml settings** no repositório (sem isso o arquivo é ignorado em silêncio e o Kody revisa, e cobra, a cada push). Pelo painel ou pela CLI (`npm i -g @kodus/cli`, `kodus auth login`):
+   ```sh
+   kodus config remote set <owner>/<repo> kodusConfigFileOverridesWebPreferences true
+   kodus config remote show <owner>/<repo>   # automatedReviewActive = false  from kodus-config.yml
+   ```
+   O arquivo é lido da raiz da `main`, então só vale depois de mergeado. Repositório renomeado continua no Kodus com o nome antigo (`kodus config remote list`).
+2. Peça a revisão com `@kody start-review` na PR, depois do CI verde (a skill `merge-pr` faz isso). Os pedidos seguintes revisam só os commits novos.
+3. O Kody escreve **só em comentários**: `summary.generatePRSummary: false` impede que ele reescreva a descrição da PR com o resumo dele (o padrão `replace` apaga o texto do autor).
+4. Não instale o `kodus hook install`: ele grava em `.git/hooks/pre-push` e ignora `core.hooksPath`, então nem rodaria num repo com o hook deste template, e revisaria a cada push.
+
+Para conferir: cada push passa a gerar uma execução `skipped` com "Automated Review is disabled" no histórico (`kodus pr reviews <N> --repo-id <id do repo no GitHub>`).
 
 ## Testes do próprio template
 

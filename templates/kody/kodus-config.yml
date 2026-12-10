@@ -1,0 +1,25 @@
+# Configuração do Kody (Kodus) para este repositório. Copie para a raiz do repo como kodus-config.yml.
+# Só vale com "Prefer kodus-config.yml settings" ligado no painel do Kodus; é lido da raiz da main.
+# Chave omitida mantém o valor do painel. Referência:
+# https://raw.githubusercontent.com/kodustech/kodus-ai/main/default-kodus-config.yml
+#
+# O Kody é BYOK: cada revisão é uma chamada paga ao LLM. Por isso ele não revisa a cada push:
+# a revisão é só pré-merge, pedida com `@kody start-review` (a skill merge-pr faz isso) depois
+# do CI verde. O primeiro pedido revisa a PR inteira; os seguintes, só os commits desde a última
+# revisão (as correções das threads). Nunca use `@kody review --force`: revisa tudo de novo.
+version: 2.0
+
+# Desliga a revisão disparada por push. Os comandos `@kody start-review`/`@kody review`
+# ignoram esta chave e continuam funcionando.
+automatedReviewActive: false
+
+# Se a revisão automática for religada no painel, ela ainda fica restrita ao primeiro push.
+reviewCadence:
+  type: 'manual' # automatic | auto_pause | manual
+
+# O Kody escreve só em comentários: sem resumo na descrição da PR. Com o resumo ligado ele
+# reescreve o corpo (behaviourForExistingDescription 'replace' é o padrão) e o agente precisa
+# refazer o texto da PR. Não há opção de mandar esse resumo para comentário. Os comentários de
+# início/fim e as sugestões inline continuam.
+summary:
+  generatePRSummary: false

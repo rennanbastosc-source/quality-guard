@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -82,6 +82,147 @@ test('catches uncommitted working-tree edits and untracked files before commit',
     cleanup();
   }
 });
+
+test('ignores user git config that changes diff prefixes, color or external diff', () => {
+  const { dir, git, cleanup } = makeTempRepo();
+  try {
+    for (const [key, value] of [
+      ['diff.mnemonicPrefix', 'true'],
+      ['diff.noprefix', 'true'],
+      ['color.diff', 'always'],
+      ['color.ui', 'always'],
+      ['diff.external', 'false'],
+    ]) {
+      git('config', key, value);
+    }
+    writeFileSync(
+      path.join(dir, 'src/base.ts'),
+      'export let count = 0;\nexport const committed = 1;\n',
+    );
+    git('add', '.');
+    git('commit', '-m', 'committed change');
+    writeFileSync(
+      path.join(dir, 'src/base.ts'),
+      'export let count = 0;\nexport const committed = 1;\nexport const local = 2;\n',
+    );
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(
+      path.join(dir, 'coverage/lcov.info'),
+      ['SF:src/base.ts', 'DA:1,1', 'DA:2,0', 'DA:3,0', 'end_of_record'].join('\n'),
+    );
+    const res = runChecker(dir, ['coverage/lcov.info', 'main']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stderr, /src\/base\.ts:2 — linha adicionada sem cobertura/);
+    assert.match(res.stderr, /src\/base\.ts:3 — linha adicionada sem cobertura/);
+    assert.doesNotMatch(res.stderr, /src\/base\.ts:1 /);
+    assert.match(res.stderr, /\(2 pendência\(s\) contra main\)/);
+  } finally {
+    cleanup();
+  }
+});
+
+for (const relative of ['false', 'true']) {
+  test(`run from a package subdir resolves diff, untracked and lcov paths from the repo root (diff.relative=${relative})`, () => {
+    const { dir, git, cleanup } = makeTempRepo();
+    try {
+      git('config', 'diff.relative', relative);
+      const pkg = path.join(dir, 'pkg');
+      mkdirSync(path.join(pkg, 'src'), { recursive: true });
+      writeFileSync(path.join(pkg, 'src/mod.ts'), 'export const a = 1;\n');
+      git('add', '.');
+      git('commit', '-m', 'add package');
+      writeFileSync(path.join(pkg, 'src/mod.ts'), 'export const a = 1;\nexport const b = 2;\n');
+      writeFileSync(path.join(pkg, 'src/fresh.ts'), 'export const fresh = 3;\n');
+      // Alteração fora do pacote: não está no lcov nem em --require-dirs, então não conta.
+      writeFileSync(path.join(dir, 'src/base.ts'), 'export let count = 0;\nexport const root = 1;\n');
+      mkdirSync(path.join(pkg, 'coverage'), { recursive: true });
+      writeFileSync(
+        path.join(pkg, 'coverage/lcov.info'),
+        ['SF:src/mod.ts', 'DA:1,1', 'DA:2,0', 'end_of_record'].join('\n'),
+      );
+      const res = runChecker(pkg, ['coverage/lcov.info', 'main', '--require-dirs=src']);
+      assert.equal(res.status, 1, res.stdout);
+      assert.match(res.stderr, /pkg\/src\/mod\.ts:2 — linha adicionada sem cobertura/);
+      assert.match(res.stderr, /pkg\/src\/fresh\.ts — arquivo alterado ausente/);
+      // Só as linhas de pendência ("  - ..."): no Windows o git avisa de CRLF no stderr citando base.ts.
+      assert.doesNotMatch(res.stderr, /^ {2}- .*mod\.ts:1 /m);
+      assert.doesNotMatch(res.stderr, /^ {2}- .*base\.ts/m);
+      assert.match(res.stderr, /\(2 pendência\(s\) contra main\)/);
+    } finally {
+      cleanup();
+    }
+  });
+}
+
+test('fails clearly when run outside a git repository', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'qg-nogit-'));
+  try {
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(path.join(dir, 'coverage/lcov.info'), 'SF:src/a.ts\nDA:1,1\nend_of_record\n');
+    const res = spawnSync(process.execPath, [SCRIPT, 'coverage/lcov.info', 'main'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir), LC_ALL: 'C', LANGUAGE: 'C' },
+    });
+    assert.equal(res.status, 1);
+    // A causa real do git chega ao usuário, não uma mensagem genérica.
+    assert.match(res.stderr, /Não foi possível achar a raiz do repositório git a partir de/);
+    assert.match(res.stderr, /not a git repository/);
+    assert.doesNotMatch(res.stdout, /Diff coverage OK/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('says git is missing when git is not on PATH, instead of blaming the repository', () => {
+  const { dir, cleanup } = makeTempRepo();
+  try {
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(path.join(dir, 'coverage/lcov.info'), 'SF:src/base.ts\nDA:1,1\nend_of_record\n');
+    const res = spawnSync(process.execPath, [SCRIPT, 'coverage/lcov.info', 'main'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: path.join(dir, 'sem-git'), Path: path.join(dir, 'sem-git') },
+    });
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /git não encontrado no PATH/);
+    assert.doesNotMatch(res.stderr, /repositório git a partir de/);
+  } finally {
+    cleanup();
+  }
+});
+
+// chmod 000 não impede leitura no Windows nem para root: lá o arquivo seria lido e o teste não prova nada.
+const canMakeUnreadable = process.platform !== 'win32' && process.getuid?.() !== 0;
+test(
+  'reads untracked files only when they are in the lcov or under --require-dirs',
+  { skip: !canMakeUnreadable && 'chmod 000 não bloqueia leitura aqui' },
+  () => {
+    const { dir, cleanup } = makeTempRepo();
+    const blocked = path.join(dir, 'outro-pacote/dist/bundle.js');
+    try {
+      mkdirSync(path.dirname(blocked), { recursive: true });
+      writeFileSync(blocked, 'gerado\n');
+      // Ilegível: se o gate tentar ler o conteúdo, readFileSync lança EACCES e o gate sai 1.
+      chmodSync(blocked, 0o000);
+      writeFileSync(path.join(dir, 'src/fresh.ts'), 'export const fresh = 1;\n');
+      mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+      writeFileSync(
+        path.join(dir, 'coverage/lcov.info'),
+        ['SF:src/fresh.ts', 'DA:1,0', 'end_of_record'].join('\n'),
+      );
+      const res = runChecker(dir, ['coverage/lcov.info', 'main', '--require-dirs=src']);
+      assert.equal(res.status, 1, res.stdout);
+      assert.doesNotMatch(res.stderr, /EACCES|bundle\.js/);
+      // O untracked relevante continua sendo lido e cobrado.
+      assert.match(res.stderr, /src\/fresh\.ts:1 — linha adicionada sem cobertura/);
+      assert.match(res.stderr, /\(1 pendência\(s\) contra main\)/);
+    } finally {
+      chmodSync(blocked, 0o644);
+      cleanup();
+    }
+  },
+);
 
 test('handles lines starting with ++ and ++ <space> inside hunks without off-by-one', () => {
   const sampleDiff = [

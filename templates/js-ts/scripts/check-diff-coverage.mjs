@@ -11,7 +11,7 @@
  *     [--require-dirs=src/,lib/] [--exclude=src/types.ts,src/index.ts]
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,9 +25,11 @@ export function flagList(rawArgs, prefix) {
     .filter(Boolean);
 }
 
-export function normalizePath(filePath, rootDir = process.cwd()) {
-  const rel = path.isAbsolute(filePath) ? path.relative(rootDir, filePath) : filePath;
-  return rel.replaceAll('\\', '/').replace(/^\.\//, '');
+// Caminho relativo à raiz do repo (rootDir). Caminho relativo é resolvido a partir de baseDir,
+// a pasta de onde o gate roda: o LCOV e os flags de um pacote (ex.: backend/) são relativos a ela.
+export function normalizePath(filePath, rootDir = process.cwd(), baseDir = rootDir) {
+  const rel = path.relative(rootDir, path.resolve(baseDir, filePath));
+  return rel.replaceAll('\\', '/');
 }
 
 function parseDaLine(raw, curLines) {
@@ -55,13 +57,13 @@ function parseBrdaLine(raw, curBranches) {
   curBranches.set(key, Math.max(curBranches.get(key) ?? 0, hits));
 }
 
-export function parseLcov(text, rootDir = process.cwd()) {
+export function parseLcov(text, rootDir = process.cwd(), baseDir = rootDir) {
   const lines = new Map(); // file -> Map<lineNo, maxHits>
   const branches = new Map(); // file -> Map<"line:block:branch", maxTaken>
   let cur = null;
   for (const raw of text.split(/\r?\n/)) {
     if (raw.startsWith('SF:')) {
-      cur = normalizePath(raw.slice(3).trim(), rootDir);
+      cur = normalizePath(raw.slice(3).trim(), rootDir, baseDir);
       if (!lines.has(cur)) lines.set(cur, new Map());
       if (!branches.has(cur)) branches.set(cur, new Map());
     } else if (raw.startsWith('DA:') && cur) {
@@ -123,6 +125,32 @@ export function parseUnifiedDiff(diffText) {
   return added;
 }
 
+// realpath nas duas pontas: o git devolve o caminho real, e o cwd pode vir por symlink
+// (/var → /private/var no macOS) ou com nome curto 8.3 no Windows (RUNNER~1).
+export function realDir(dir) {
+  return realpathSync.native(path.resolve(dir));
+}
+
+// A mensagem preserva a causa real: git ausente do PATH, "not a git repository",
+// "dubious ownership", GIT_DIR inválido... cada uma pede uma correção diferente.
+export function repoRoot(cwd = process.cwd()) {
+  let top;
+  try {
+    top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      throw new Error('git não encontrado no PATH: instale o git ou ajuste o PATH.');
+    }
+    const detail = String(err.stderr ?? '').trim() || err.message;
+    throw new Error(`Não foi possível achar a raiz do repositório git a partir de "${cwd}": ${detail}`);
+  }
+  return realDir(top);
+}
+
 function resolveMergeBase(baseRef, cwd) {
   try {
     execFileSync('git', ['rev-parse', '--verify', '--quiet', baseRef], { cwd, stdio: 'ignore' });
@@ -136,15 +164,17 @@ function resolveMergeBase(baseRef, cwd) {
   }
 }
 
-function addUntrackedFiles(added, cwd) {
+// isRelevant filtra pelo caminho antes de ler o conteúdo: da raiz do repo, ls-files lista os
+// untracked de todos os pacotes, e só interessam os que estão no LCOV ou em --require-dirs.
+function addUntrackedFiles(added, cwd, isRelevant) {
   const out = execFileSync(
     'git',
-    ['-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard'],
+    ['-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard', '--full-name'],
     { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
   );
   for (const rel of out.split(/\r?\n/).filter(Boolean)) {
     const abs = path.join(cwd, rel);
-    if (!existsSync(abs) || added.has(rel)) continue;
+    if (!isRelevant(rel) || !existsSync(abs) || added.has(rel)) continue;
     const content = readFileSync(abs, 'utf8');
     if (content.includes('\0')) continue;
     const count = content.length === 0 ? 0 : content.split(/\r?\n/).length;
@@ -154,15 +184,38 @@ function addUntrackedFiles(added, cwd) {
   }
 }
 
-export function collectAddedLines(baseRef, cwd = process.cwd()) {
+// Linhas adicionadas, com caminhos relativos à raiz do repo (root), de onde quer que o gate rode.
+export function collectAddedLines(
+  baseRef,
+  cwd = process.cwd(),
+  root = repoRoot(cwd),
+  isRelevant = () => true,
+) {
   const mergeBase = resolveMergeBase(baseRef, cwd);
+  // Formato fixo, imune à config do usuário: diff.mnemonicPrefix (c/ w/), diff.noprefix,
+  // color.diff=always, diff.external e textconv mudariam as linhas "+++ b/" que o parser lê
+  // e o gate passaria vazio (nenhuma linha adicionada encontrada). --no-relative e rodar na raiz:
+  // diff.relative cortaria o diff na subpasta e mudaria a base dos caminhos.
   const diffText = execFileSync(
     'git',
-    ['-c', 'core.quotepath=false', 'diff', '-U0', '-M', mergeBase],
-    { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
+    [
+      '-c',
+      'core.quotepath=false',
+      'diff',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      '--no-relative',
+      '-U0',
+      '-M',
+      mergeBase,
+    ],
+    { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
   );
   const added = parseUnifiedDiff(diffText);
-  addUntrackedFiles(added, cwd);
+  addUntrackedFiles(added, root, isRelevant);
   return added;
 }
 
@@ -220,10 +273,21 @@ export function main(rawArgs = process.argv.slice(2), cwd = process.cwd()) {
   const baseRef =
     positional[1] ||
     (process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : 'origin/main');
-  const requireDirs = flagList(rawArgs, '--require-dirs=').map((s) =>
-    s.endsWith('/') ? s : `${s}/`,
+  let root;
+  try {
+    root = repoRoot(cwd);
+    cwd = realDir(cwd);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+  // Flags são relativos à pasta de onde o gate roda; a comparação é feita na raiz do repo.
+  const requireDirs = flagList(rawArgs, '--require-dirs=').map(
+    (s) => `${normalizePath(s, root, cwd)}/`,
   );
-  const excludedFiles = new Set(flagList(rawArgs, '--exclude='));
+  const excludedFiles = new Set(
+    flagList(rawArgs, '--exclude=').map((s) => normalizePath(s, root, cwd)),
+  );
 
   const absLcov = path.isAbsolute(lcovPath) ? lcovPath : path.join(cwd, lcovPath);
   if (!existsSync(absLcov)) {
@@ -234,8 +298,12 @@ export function main(rawArgs = process.argv.slice(2), cwd = process.cwd()) {
   let lcov;
   let added;
   try {
-    lcov = parseLcov(readFileSync(absLcov, 'utf8'), cwd);
-    added = collectAddedLines(baseRef, cwd);
+    lcov = parseLcov(readFileSync(absLcov, 'utf8'), root, cwd);
+    // Mesmo critério do evaluateDiffCoverage: fora do LCOV e de --require-dirs, não conta.
+    const isRelevant = (file) =>
+      !excludedFiles.has(file) &&
+      (lcov.lines.has(file) || isRequiredMissingFile(file, requireDirs));
+    added = collectAddedLines(baseRef, cwd, root, isRelevant);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
