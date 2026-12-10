@@ -62,25 +62,39 @@ def resolve(word: str, local: dict[str, str], base: Path) -> Path | None:
     return p if p.is_dir() else None
 
 
+WORD_START = set(" \t\n;&|()<>")
+
+
 def mask_quoted(text: str) -> str:
-    """`text` com o mesmo comprimento, trocando por `x` o que está entre aspas e o caractere
-    depois de `\\`: um `cd`, `;` ou `(` citado ou escapado não é shell. As posições batem com
-    `text`, então o argumento do `cd` é lido do original."""
+    """`text` com o mesmo comprimento, trocando por `x` o que o shell não executa como estrutura:
+    conteúdo entre aspas (`'…'`, `"…"`, `$'…'`), o caractere depois de `\\` e comentário (`#` em
+    início de palavra até o fim da linha). `\\` seguido de quebra de linha junta as linhas e vira
+    espaço. As posições batem com `text`, então o argumento do `cd` é lido do original."""
     out: list[str] = []
-    quote = ""
-    escaped = False
-    for ch in text:
-        if escaped:
-            out.append("x")
+    quote = ""                 # "", "'", '"' ou "$'" (aceita escape, como "…")
+    escaped = comment = False
+    for i, ch in enumerate(text):
+        prev = text[i - 1] if i else "\n"
+        if comment:
+            comment = ch != "\n"
+            out.append(ch if ch == "\n" else "x")
+        elif escaped:
             escaped = False
+            if ch == "\n":                    # continuação de linha: o `\\` e a quebra somem
+                out[-1] = " "
+            out.append(" " if ch == "\n" else "x")
         elif ch == "\\" and quote != "'":
-            out.append(ch)
             escaped = True
+            out.append(ch)
         elif quote:
-            out.append(ch if ch == quote else "x")
-            quote = "" if ch == quote else quote
+            closes = ch == quote[-1]
+            quote = "" if closes else quote
+            out.append(ch if closes else "x")
+        elif ch == "#" and prev in WORD_START:
+            comment = True
+            out.append("x")
         else:
-            quote = ch if ch in "\"'" else ""
+            quote = ("$'" if ch == "'" and prev == "$" else ch) if ch in "\"'" else ""
             out.append(ch)
     return "".join(out)
 

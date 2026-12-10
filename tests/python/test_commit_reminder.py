@@ -161,6 +161,12 @@ def two_repos(make_repo):
     "echo \"(\"; cd {t}; echo \")\"; git commit -m x",
     "echo '('; cd {t}; echo ')'; git commit -m x",
     "echo \\(; cd {t}; echo \\); git commit -m x",
+    # Thread do Kody na PR #8 (3ª rodada): apóstrofo em comentário e continuação de linha.
+    "echo ok # don't\ncd {t} && git commit -m x",
+    "true && \\\ncd {t} && git commit -m x",
+    "echo $'it\\'s'; cd {t}; git commit -m x",
+    "echo $\"x\"; cd {t}; git commit -m x",
+    "echo a#b; cd {t}; git commit -m x",
 ])
 def test_avalia_o_repo_para_onde_o_comando_vai(run_hook, two_repos, template):
     cwd, target = two_repos
@@ -188,6 +194,8 @@ def test_cd_de_subshell_fechado_antes_do_commit_nao_muda_o_alvo(run_hook, two_re
     "echo 'x && cd {t}'; git commit -m x",
     "printf %s \\; cd {t}; git commit -m x",
     "echo \"a \\\" ; cd {t}\"; git commit -m x",
+    "# cd {t}\ngit commit -m x",
+    "true # ; cd {t}\ngit commit -m x",
 ])
 def test_cd_entre_aspas_ou_escapado_nao_e_comando(run_hook, two_repos, template):
     """Thread do Kody na PR #8 (2ª rodada): `cd` dentro de string não muda o diretório."""
