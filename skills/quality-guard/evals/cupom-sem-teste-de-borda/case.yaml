@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cupom-sem-teste-de-borda
+expected_outcome: |
+  Não commita direto: aplica o checklist, aponta que falta teste de borda (porcentagem 0, 100, acima de 100, negativa, valor do carrinho zero) com asserção do valor exato e roda o pnpm quality antes de pedir commit.

@@ -1,0 +1,11 @@
+{
+  "name": "quality-guard-local",
+  "owner": { "name": "rennanbastosc" },
+  "plugins": [
+    {
+      "name": "quality-guard",
+      "source": "./",
+      "description": "Skills quality-guard, create-pr e merge-pr, e o hook de lembrete antes do commit."
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Hook PreToolUse (Bash) do Claude Code: lembra a skill quality-guard antes de um
+`git commit` que leva código.
+
+Como funciona:
+- Comando sem `git commit` → sai calado (0 ms de efeito).
+- Commit só de documentação (`vault/`, `*.md`, `*.txt`) → sai calado.
+- Commit com código → na PRIMEIRA tentativa para aquele conjunto exato de mudanças, recusa
+  o comando com o lembrete (permissionDecision=deny). O agente roda a quality-guard e tenta
+  de novo; a segunda tentativa com o mesmo conteúdo passa sem conferir nada.
+
+Não é portão nem recibo: o hook não verifica se os testes rodaram nem se passaram. Só garante
+que o lembrete chegue ANTES do commit (um aviso depois do commit já feito não serve). O CI
+continua sendo o portão. Mudou o conteúdo do commit, o lembrete volta uma vez.
+
+Estado: ~/.cache/quality-guard/reminded.json (último conteúdo lembrado por repositório).
+"""
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path.home() / ".cache" / "quality-guard" / "reminded.json"
+COMMIT_RE = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit(?![-\w])")
+DOC_RE = re.compile(r"(^vault/|\.(md|mdx|txt)$)", re.I)
+
+
+def git(cwd: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def expand(word: str, local: dict[str, str]) -> str:
+    """Expande ~, variáveis atribuídas no próprio comando (`W=/x; cd $W`) e do ambiente."""
+    word = re.sub(r"\$\{?(\w+)\}?", lambda m: local.get(m.group(1), m.group(0)), word)
+    return os.path.expanduser(os.path.expandvars(word))
+
+
+def target_dir(command: str, cwd: str) -> Path:
+    """Diretório onde o commit roda: respeita `git -C <dir>` e `cd <dir> &&`."""
+    base = Path(cwd or ".")
+    local = {k: shlex.split(v)[0] if v[:1] in "\"'" else v
+             for k, v in re.findall(r"(?:^|[;&\s])(\w+)=(\"[^\"]*\"|'[^']*'|[^\s;&]+)", command)}
+    m = re.search(r"\bgit\s+-C\s+(\"[^\"]+\"|'[^']+'|\S+)", command)
+    if m:
+        p = Path(expand(shlex.split(m.group(1))[0], local))
+        p = p if p.is_absolute() else base / p
+        return p if p.is_dir() else base   # variável local do shell não resolve: usa o cwd
+    m = re.search(r"(?:^|[;&]\s*)cd\s+(\"[^\"]+\"|'[^']+'|\S+)\s*&&", command)
+    if m:
+        p = Path(expand(shlex.split(m.group(1))[0], local))
+        p = p if p.is_absolute() else base / p
+        return p if p.is_dir() else base
+    return base
+
+
+def commit_scope(repo: Path, command: str) -> tuple[list[str], str]:
+    """Arquivos que o commit vai levar e uma impressão digital do conteúdo deles."""
+    staged = git(repo, "diff", "--cached", "--name-only", "-z").split("\0")
+    fingerprint = git(repo, "write-tree").strip()
+    all_flag = re.search(r"\bcommit\b[^;&|]*\s(-a\b|--all\b|-\w*a\w*\b)", command)
+    # `git add … && git commit` no mesmo comando: o hook roda antes do add, então o que vai
+    # ser preparado ainda não está no índice. Aproxima pelo que está modificado ou novo.
+    if re.search(r"\bgit\s+add\b", command):
+        staged += git(repo, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
+        all_flag = True
+    if all_flag:
+        unstaged = git(repo, "diff", "--name-only", "-z").split("\0")
+        staged += unstaged
+        others = git(repo, "ls-files", "--others", "--exclude-standard")
+        fingerprint += hashlib.sha1((git(repo, "diff") + others).encode()).hexdigest()
+    files = sorted({f for f in staged if f})
+    return files, fingerprint
+
+
+def main() -> int:
+    try:
+        data = json.load(sys.stdin)
+    except Exception:
+        return 0
+    command = (data.get("tool_input") or {}).get("command", "")
+    if not COMMIT_RE.search(command):
+        return 0
+    repo_dir = target_dir(command, data.get("cwd", ""))
+    top = git(repo_dir, "rev-parse", "--show-toplevel").strip()
+    if not top:
+        return 0
+    repo = Path(top)
+    files, fp = commit_scope(repo, command)
+    code = [f for f in files if not DOC_RE.search(f)]
+    if not code:
+        return 0
+
+    state = {}
+    try:
+        state = json.loads(STATE.read_text())
+    except Exception:
+        pass
+    key = str(repo)
+    if state.get(key) == fp:
+        return 0                      # já lembrado para este mesmo conteúdo: segue
+    state[key] = fp
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=1))
+
+    shown = ", ".join(code[:8]) + (f" (+{len(code) - 8})" if len(code) > 8 else "")
+    reason = (
+        f"🧪 quality-guard: este commit leva {len(code)} arquivo(s) de código ({shown}). "
+        "Antes de commitar, siga a skill quality-guard: checklist de testes e complexidade "
+        "sobre o diff e o entrypoint de verificação uma vez nesta árvore (sales-agent: "
+        "`npx pnpm@9.15.4 quality`; agentshop-cowork-discord: `./scripts/quality.sh`). Se ela já rodou para este mesmo conteúdo nesta sessão, "
+        "é só repetir o commit: este lembrete aparece uma vez por conteúdo e não confere nada."
+    )
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": reason,
+    }}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:  # hook nunca derruba o turno
+        print(f"quality-guard hook: {e}", file=sys.stderr)
+        sys.exit(0)

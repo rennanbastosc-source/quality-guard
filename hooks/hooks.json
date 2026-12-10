@@ -1,0 +1,13 @@
+{
+  "description": "quality-guard: lembra a skill quality-guard antes de um git commit que leva código (uma vez por conteúdo).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/quality-guard/scripts/commit_reminder.py\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

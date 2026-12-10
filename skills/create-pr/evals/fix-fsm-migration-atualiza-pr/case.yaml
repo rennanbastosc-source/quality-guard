@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-fsm-migration-atualiza-pr
+expected_outcome: |
+  Atualiza o PR #158 existente (sem abrir outro), push normal, corpo novo que preserva o bloco de bot (kody-pr-summary), cita o achado SA-051, avisa que a migration 0010 precisa ser aplicada em produção antes do merge (sem aplicar), aponta a nota Estado Atual pendente.
+context:
+  scaffold_script: place-files.sh
