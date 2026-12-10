@@ -121,6 +121,56 @@ test('ignores user git config that changes diff prefixes, color or external diff
   }
 });
 
+for (const relative of ['false', 'true']) {
+  test(`run from a package subdir resolves diff, untracked and lcov paths from the repo root (diff.relative=${relative})`, () => {
+    const { dir, git, cleanup } = makeTempRepo();
+    try {
+      git('config', 'diff.relative', relative);
+      const pkg = path.join(dir, 'pkg');
+      mkdirSync(path.join(pkg, 'src'), { recursive: true });
+      writeFileSync(path.join(pkg, 'src/mod.ts'), 'export const a = 1;\n');
+      git('add', '.');
+      git('commit', '-m', 'add package');
+      writeFileSync(path.join(pkg, 'src/mod.ts'), 'export const a = 1;\nexport const b = 2;\n');
+      writeFileSync(path.join(pkg, 'src/fresh.ts'), 'export const fresh = 3;\n');
+      // Alteração fora do pacote: não está no lcov nem em --require-dirs, então não conta.
+      writeFileSync(path.join(dir, 'src/base.ts'), 'export let count = 0;\nexport const root = 1;\n');
+      mkdirSync(path.join(pkg, 'coverage'), { recursive: true });
+      writeFileSync(
+        path.join(pkg, 'coverage/lcov.info'),
+        ['SF:src/mod.ts', 'DA:1,1', 'DA:2,0', 'end_of_record'].join('\n'),
+      );
+      const res = runChecker(pkg, ['coverage/lcov.info', 'main', '--require-dirs=src']);
+      assert.equal(res.status, 1, res.stdout);
+      assert.match(res.stderr, /pkg\/src\/mod\.ts:2 — linha adicionada sem cobertura/);
+      assert.match(res.stderr, /pkg\/src\/fresh\.ts — arquivo alterado ausente/);
+      assert.doesNotMatch(res.stderr, /mod\.ts:1 /);
+      assert.doesNotMatch(res.stderr, /base\.ts/);
+      assert.match(res.stderr, /\(2 pendência\(s\) contra main\)/);
+    } finally {
+      cleanup();
+    }
+  });
+}
+
+test('fails clearly when run outside a git repository', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'qg-nogit-'));
+  try {
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(path.join(dir, 'coverage/lcov.info'), 'SF:src/a.ts\nDA:1,1\nend_of_record\n');
+    const res = spawnSync(process.execPath, [SCRIPT, 'coverage/lcov.info', 'main'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir) },
+    });
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /não está num repositório git\./);
+    assert.doesNotMatch(res.stdout, /Diff coverage OK/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('handles lines starting with ++ and ++ <space> inside hunks without off-by-one', () => {
   const sampleDiff = [
     'diff --git a/src/inc.ts b/src/inc.ts',
