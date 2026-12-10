@@ -131,14 +131,24 @@ export function realDir(dir) {
   return realpathSync.native(path.resolve(dir));
 }
 
+// A mensagem preserva a causa real: git ausente do PATH, "not a git repository",
+// "dubious ownership", GIT_DIR inválido... cada uma pede uma correção diferente.
 export function repoRoot(cwd = process.cwd()) {
+  let top;
   try {
-    return realDir(
-      execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trim(),
-    );
-  } catch {
-    throw new Error(`"${cwd}" não está num repositório git.`);
+    top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      throw new Error('git não encontrado no PATH: instale o git ou ajuste o PATH.');
+    }
+    const detail = String(err.stderr ?? '').trim() || err.message;
+    throw new Error(`Não foi possível achar a raiz do repositório git a partir de "${cwd}": ${detail}`);
   }
+  return realDir(top);
 }
 
 function resolveMergeBase(baseRef, cwd) {
@@ -154,7 +164,9 @@ function resolveMergeBase(baseRef, cwd) {
   }
 }
 
-function addUntrackedFiles(added, cwd) {
+// isRelevant filtra pelo caminho antes de ler o conteúdo: da raiz do repo, ls-files lista os
+// untracked de todos os pacotes, e só interessam os que estão no LCOV ou em --require-dirs.
+function addUntrackedFiles(added, cwd, isRelevant) {
   const out = execFileSync(
     'git',
     ['-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard', '--full-name'],
@@ -162,7 +174,7 @@ function addUntrackedFiles(added, cwd) {
   );
   for (const rel of out.split(/\r?\n/).filter(Boolean)) {
     const abs = path.join(cwd, rel);
-    if (!existsSync(abs) || added.has(rel)) continue;
+    if (!isRelevant(rel) || !existsSync(abs) || added.has(rel)) continue;
     const content = readFileSync(abs, 'utf8');
     if (content.includes('\0')) continue;
     const count = content.length === 0 ? 0 : content.split(/\r?\n/).length;
@@ -173,7 +185,12 @@ function addUntrackedFiles(added, cwd) {
 }
 
 // Linhas adicionadas, com caminhos relativos à raiz do repo (root), de onde quer que o gate rode.
-export function collectAddedLines(baseRef, cwd = process.cwd(), root = repoRoot(cwd)) {
+export function collectAddedLines(
+  baseRef,
+  cwd = process.cwd(),
+  root = repoRoot(cwd),
+  isRelevant = () => true,
+) {
   const mergeBase = resolveMergeBase(baseRef, cwd);
   // Formato fixo, imune à config do usuário: diff.mnemonicPrefix (c/ w/), diff.noprefix,
   // color.diff=always, diff.external e textconv mudariam as linhas "+++ b/" que o parser lê
@@ -198,7 +215,7 @@ export function collectAddedLines(baseRef, cwd = process.cwd(), root = repoRoot(
     { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
   );
   const added = parseUnifiedDiff(diffText);
-  addUntrackedFiles(added, root);
+  addUntrackedFiles(added, root, isRelevant);
   return added;
 }
 
@@ -282,7 +299,11 @@ export function main(rawArgs = process.argv.slice(2), cwd = process.cwd()) {
   let added;
   try {
     lcov = parseLcov(readFileSync(absLcov, 'utf8'), root, cwd);
-    added = collectAddedLines(baseRef, cwd, root);
+    // Mesmo critério do evaluateDiffCoverage: fora do LCOV e de --require-dirs, não conta.
+    const isRelevant = (file) =>
+      !excludedFiles.has(file) &&
+      (lcov.lines.has(file) || isRequiredMissingFile(file, requireDirs));
+    added = collectAddedLines(baseRef, cwd, root, isRelevant);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);

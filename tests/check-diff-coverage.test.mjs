@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -162,15 +162,67 @@ test('fails clearly when run outside a git repository', () => {
     const res = spawnSync(process.execPath, [SCRIPT, 'coverage/lcov.info', 'main'], {
       cwd: dir,
       encoding: 'utf8',
-      env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir) },
+      env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir), LC_ALL: 'C', LANGUAGE: 'C' },
     });
     assert.equal(res.status, 1);
-    assert.match(res.stderr, /não está num repositório git\./);
+    // A causa real do git chega ao usuário, não uma mensagem genérica.
+    assert.match(res.stderr, /Não foi possível achar a raiz do repositório git a partir de/);
+    assert.match(res.stderr, /not a git repository/);
     assert.doesNotMatch(res.stdout, /Diff coverage OK/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('says git is missing when git is not on PATH, instead of blaming the repository', () => {
+  const { dir, cleanup } = makeTempRepo();
+  try {
+    mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+    writeFileSync(path.join(dir, 'coverage/lcov.info'), 'SF:src/base.ts\nDA:1,1\nend_of_record\n');
+    const res = spawnSync(process.execPath, [SCRIPT, 'coverage/lcov.info', 'main'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: path.join(dir, 'sem-git'), Path: path.join(dir, 'sem-git') },
+    });
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /git não encontrado no PATH/);
+    assert.doesNotMatch(res.stderr, /repositório git a partir de/);
+  } finally {
+    cleanup();
+  }
+});
+
+// chmod 000 não impede leitura no Windows nem para root: lá o arquivo seria lido e o teste não prova nada.
+const canMakeUnreadable = process.platform !== 'win32' && process.getuid?.() !== 0;
+test(
+  'reads untracked files only when they are in the lcov or under --require-dirs',
+  { skip: !canMakeUnreadable && 'chmod 000 não bloqueia leitura aqui' },
+  () => {
+    const { dir, cleanup } = makeTempRepo();
+    const blocked = path.join(dir, 'outro-pacote/dist/bundle.js');
+    try {
+      mkdirSync(path.dirname(blocked), { recursive: true });
+      writeFileSync(blocked, 'gerado\n');
+      // Ilegível: se o gate tentar ler o conteúdo, readFileSync lança EACCES e o gate sai 1.
+      chmodSync(blocked, 0o000);
+      writeFileSync(path.join(dir, 'src/fresh.ts'), 'export const fresh = 1;\n');
+      mkdirSync(path.join(dir, 'coverage'), { recursive: true });
+      writeFileSync(
+        path.join(dir, 'coverage/lcov.info'),
+        ['SF:src/fresh.ts', 'DA:1,0', 'end_of_record'].join('\n'),
+      );
+      const res = runChecker(dir, ['coverage/lcov.info', 'main', '--require-dirs=src']);
+      assert.equal(res.status, 1, res.stdout);
+      assert.doesNotMatch(res.stderr, /EACCES|bundle\.js/);
+      // O untracked relevante continua sendo lido e cobrado.
+      assert.match(res.stderr, /src\/fresh\.ts:1 — linha adicionada sem cobertura/);
+      assert.match(res.stderr, /\(1 pendência\(s\) contra main\)/);
+    } finally {
+      chmodSync(blocked, 0o644);
+      cleanup();
+    }
+  },
+);
 
 test('handles lines starting with ++ and ++ <space> inside hunks without off-by-one', () => {
   const sampleDiff = [
