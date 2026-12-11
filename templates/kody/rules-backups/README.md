@@ -25,12 +25,14 @@ O dump completo fica fora do git, na máquina do mantenedor.
 ```sh
 F=templates/kody/rules-backups/2026-12-10-5-suite-global-atual.json
 jq -r '.rules[] | select(.status=="active") | .title' "$F"     # o que estava ativo
-jq -c '.rules[] | select(.title=="<título>")' "$F"             # o texto de uma rule
+jq -c '.rules[] | select(.title=="<título>" and .status=="active")' "$F"   # o texto de uma rule
 
 # Recriar: pause antes uma ativa (kodus rules pause --uuid <uuid>) para não passar de 10
 kodus rules create --repo-id global --path '**/*' --scope file \
   --severity <severity> --title "<title>" --rule "<rule>"
 ```
+
+O snapshot repete títulos: as 3 rules recriadas em 2026-12-10 (migrations, auth e guards) aparecem na versão nova, ativa, e na antiga, pausada, que ficava presa a poucas extensões. Por isso a busca filtra `.status=="active"`; tire o filtro só para ver a versão antiga.
 
 O Kody deduz de cada rule um filtro de extensões (`fileScope.extensions` no `kodus rules view --json`) a partir dos **exemplos** e do **texto**. No teste de restauração, as 7 rules ativas sem exemplos ficaram sem filtro. Já a versão antiga da rule de migrations, recriada sem exemplos, ficou restrita a 10 extensões por causa do texto. As 3 rules recriadas em 2026-12-10 (migrations, auth e guards) terminam com a frase "This rule is language-agnostic: apply it to every source, script, configuration, SQL and CI file…", e com ela ficaram sem filtro. Ao recriar uma rule, conserve essa frase e confira o filtro alguns segundos depois de criar.
 

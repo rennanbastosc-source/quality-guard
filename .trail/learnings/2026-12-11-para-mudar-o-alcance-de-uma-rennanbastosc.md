@@ -6,7 +6,7 @@ branch: chore/kody-rules-backup
 cost: { minutes: 1, tokens: 1740 }
 id: l-ce75a7c7
 scope: repo
-status: active
+status: replaced
 src: agent
 ---
 
