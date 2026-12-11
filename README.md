@@ -65,7 +65,7 @@ claude plugin install quality-guard@quality-guard-local
 
 As skills aparecem como `quality-guard:quality-guard`, `quality-guard:create-pr` e `quality-guard:merge-pr`, e o hook de commit passa a valer sem mexer no `~/.claude/settings.json`. Se você já registrava o `commit_reminder.py` no `settings.json` ou tinha cópias das skills em `~/.agents/skills`, remova-as depois de instalar o plugin: com as duas ativas, o lembrete e as skills aparecem em dobro.
 
-Dependências: `gh` autenticado (create-pr e merge-pr), a CLI `kodus` para acompanhar a revisão do Kody (opcional; sem ela a merge-pr segue sem o monitor) e o plugin obsidian-full-sb para a conferência de drift do vault (opcional; sem ele a skill avisa que a conferência não rodou).
+Dependências: `gh` autenticado (create-pr e merge-pr), a CLI `kodus` para acompanhar a revisão do Kody na statusline (opcional; sem ela a merge-pr segue sem o monitor) e o plugin obsidian-full-sb para a conferência de drift do vault (opcional; sem ele a skill avisa que a conferência não rodou).
 
 No Antigravity, ligue as três skills ao clone:
 

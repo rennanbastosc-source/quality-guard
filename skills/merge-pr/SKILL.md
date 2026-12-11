@@ -137,15 +137,21 @@ só os commits novos, que são as correções das threads. A economia depende de
      conferir, por exemplo `@kody start-review confira se as threads de <arquivo> foram
      corrigidas`. A frase prioriza, não filtra; o escopo continua sendo os commits novos.
      **Nunca** `@kody review --force`: revisa a PR inteira de novo (só com autorização).
-   - **Acompanhe com o monitor**, em segundo plano pelo Monitor, logo depois do pedido (ou ao
-     encontrar uma revisão já a caminho). Ele narra cada estágio e desenha a ampulheta na
-     statusline (`~/.claude/statusline/compose.cjs`), em vez de minutos de silêncio:
+   - **Acompanhe com o monitor**, em segundo plano, logo depois do pedido (ou ao encontrar uma
+     revisão já a caminho). Ele mede o diff que o Kody vai revisar, estima o tempo pela faixa de
+     tamanho e mostra o progresso **só na statusline** (`~/.claude/statusline/compose.cjs`), em
+     duas linhas: tempo e ritmo contra a estimativa ("faltam ~6 min (até 17)") e a trilha das etapas
+     ("✓ preparo › ● Generalist Agent › ○ publicação").
+     Durante a revisão ele não escreve nada na sessão, para não interromper o trabalho: rode-o
+     com o Bash em segundo plano (`run_in_background`), que avisa uma vez, quando ele sai.
      ```bash
      python3 <base da skill>/scripts/kody_progress.py <N> --since <horário do pedido, ISO UTC>
      ```
-     Repasse ao usuário cada linha que ele emitir (`[Kody #N] Agent-Based Code Review · 3m10s`,
-     `ainda em …` a cada 5 min). O estágio "Generalist Agent — investigating..." costuma ficar
-     10–25 min parado: é normal, não é travamento. Saída: `0` concluída (siga ao item 3);
+     Siga com outras tarefas enquanto ele roda; não consulte a saída nem repasse progresso.
+     A única linha que ele imprime é a do fim (`[Kody #N] ✅ concluído em 11m30s · commit … ·
+     …`): repasse essa. Cliente sem statusline (Antigravity): acrescente `--narrate`, que
+     imprime as frases e um aviso de ritmo a cada 5 min. A análise do agente costuma levar de
+     8 a 20 min; passar da estimativa não é travamento. Saída: `0` concluída (siga ao item 3);
      `2` pulada e `1` erro → o Kody não revisou: bloqueia, mostre a mensagem e não peça de novo
      em loop; `3` timeout (1 h); `4` `KODY_MONITOR_UNAVAILABLE` (sem `kodus`, sem login ou sem
      acesso): siga sem o monitor, esperando o check do Kody sair de `pending` no head, como no CI.
