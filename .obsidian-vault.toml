@@ -5,5 +5,5 @@
 vault = "second_brain_quality_guard"
 path = "vault"
 project = "quality-guard"
-note_folders = ["40-Projects/quality-guard/docs"]
+note_folders = ["40-Projects/quality-guard/docs", "40-Projects/quality-guard/modulos"]
 achados_prefix = "QG"

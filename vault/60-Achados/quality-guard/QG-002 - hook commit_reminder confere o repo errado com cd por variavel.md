@@ -7,7 +7,7 @@ project: "quality-guard"
 module: "hook-commit"
 severity: P2
 category: teste
-status: em-correcao
+status: corrigido
 verified: orquestrador
 base_commit: "a93e9f8"
 evidence:
@@ -15,7 +15,7 @@ evidence:
   - "~/.agents/skills/quality-guard/scripts/commit_reminder.py:53"
   - "~/.agents/skills/quality-guard/scripts/commit_reminder.py:68"
 issue: ""
-pr: "branch feat/qgt-005 (commit 1dcd3ef)"
+pr: "https://github.com/rennanbastosc-source/quality-guard/pull/8"
 tags:
   - achado
   - quality-guard
@@ -76,3 +76,4 @@ Esperado: avaliar o repo de `$T` (que não tem código preparado) ou, se o alvo 
 ## Histórico
 - 2026-12-08: registrado (Claude Code, na investigação das skills para o plugin quality-guard).
 - 2026-12-10: em correção na branch `feat/qgt-005` (QGT-005), commit `1dcd3ef`, com a opção A: o hook aplica os `cd` antes do commit em ordem (`&&`, `;`, quebra de linha, `( … )`), lê o `-C` só da própria chamada do `git commit` e fica calado quando o alvo só seria conhecido executando o shell. O código agora mora em `skills/quality-guard/scripts/commit_reminder.py` do plugin (`target_dir`, `resolve`). Conferido: os 12 testes do QG-002 falham com o script da `main` e passam com o novo; `./scripts/quality.sh` verde (100 testes Python, 100% de linhas e branches). Passa a `corrigido` quando a PR for mergeada.
+- 2026-12-10: corrigido, com a PR #8 mergeada na `main` (merge `b0c1783`, 10:50 BRT). Critérios de "Como validar" conferidos pelo gate do head mergeado `7657f40` (`./scripts/quality.sh`: 124 testes Python, 100% de linhas e branches) e pelo CI em Ubuntu e Windows. Na revisão do Kody, o hook passou também a reconhecer `cd` seguido de `||`, `|` ou redirecionamento, e a ignorar `cd` em subshell fechado antes do commit, dentro de aspas, escapado ou em comentário. Um caso que ficou para depois, o `#` no meio de uma palavra, está no [[60-Achados/quality-guard/QG-004 - hook commit_reminder trata hash no meio de palavra como comentario|QG-004]].

@@ -2,12 +2,12 @@
 type: achado
 id: QG-001
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-10
 project: "quality-guard"
 module: "templates-js-ts"
 severity: P1
 category: teste
-status: aberto
+status: corrigido
 verified: orquestrador
 base_commit: "a93e9f8"
 evidence:
@@ -15,7 +15,7 @@ evidence:
   - "templates/js-ts/scripts/check-diff-coverage.mjs:161"
   - "tests/check-diff-coverage.test.mjs"
 issue: ""
-pr: ""
+pr: "https://github.com/rennanbastosc-source/quality-guard/pull/6"
 tags:
   - achado
   - quality-guard
@@ -89,3 +89,4 @@ O que a correção precisa preservar: o parser imune a linhas `++` dentro de hun
 
 ## Histórico
 - 2026-12-08: registrado (Claude Code, na investigação das skills para o plugin quality-guard).
+- 2026-12-10: **corrigido** pela PR #6 (https://github.com/rennanbastosc-source/quality-guard/pull/6, `state: MERGED`, merge `4a66c26` na main; commit da correção `75a30eb fix(diff-cover): formato do git diff imune à config do usuário`). Conferido nesta sessão na main em `4a66c26`: `grep -n "src-prefix" templates/js-ts/scripts/check-diff-coverage.mjs` → linha 208 (`'--src-prefix=a/'`, seguida de `'--dst-prefix=b/'`, `--no-ext-diff`, `--no-textconv`, `--no-color`, `--no-relative`); `tests/check-diff-coverage.test.mjs:90-91` força `diff.mnemonicPrefix` e `diff.noprefix`; `node --test` com a config global desta máquina (`diff.mnemonicprefix true`) → `tests 20, pass 20, fail 0` (critérios 1 e 2 de "Como validar"; o 14/14 do critério virou 20/20 com os testes novos). Não conferidos aqui: o CI da PR (critério 3) e os outros repos que copiaram o script (critério 4, ver Lacunas). **Drift do README:** a seção "Limitação conhecida" (`README.md:145-147` na main `4a66c26`) ainda descreve o problema como aberto ("ainda não entrou no template") e `README.md:85` remete a ela; corrigir numa PR futura.
