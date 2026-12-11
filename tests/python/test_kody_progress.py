@@ -323,6 +323,55 @@ def test_falha_isolada_no_laco_nao_derruba(monitor, runs):
     assert code == 0
 
 
+def test_falhas_esperam_com_backoff_exponencial_e_jitter(kp, monitor, runs, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(kp.time, "sleep", sleeps.append)
+    monkeypatch.setattr(kp.random, "uniform", lambda a, b: b)          # jitter no teto
+    boom = subprocess.TimeoutExpired(["kodus"], 60)
+    code, _ = monitor(Kodus({"runs": runs[1:]}, boom, boom, {"runs": runs}),
+                      "--repo", REPO, "--since", "2026-12-10T05:53:30Z", "--interval", "20")
+    assert code == 0
+    assert sleeps == [30.0, 60.0]                     # 20·1,5 e 40·1,5 (a 1ª resposta é a da partida)
+
+
+def test_backoff_tem_teto(kp, monkeypatch):
+    monkeypatch.setattr(kp.random, "uniform", lambda a, b: a)
+    assert kp.backoff(20, 10) == kp.BACKOFF_CAP * 0.5
+
+
+@pytest.mark.parametrize(("error", "permanent"), [
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 401: Unauthorized"), True),
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="403 Forbidden"), True),
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="not logged in"), True),
+    (FileNotFoundError("kodus"), True),
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 502 Bad Gateway"), False),
+    (subprocess.TimeoutExpired(["kodus"], 60), False),
+    (json.JSONDecodeError("x", "y", 0), False),
+])
+def test_permanent_error(kp, error, permanent):
+    assert kp.permanent_error(error) is permanent
+
+
+def test_erro_permanente_no_laco_sai_4_sem_nova_tentativa(kp, monitor, runs, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(kp.time, "sleep", sleeps.append)
+    denied = subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 403: Forbidden\n")
+    code, lines = monitor(Kodus({"runs": runs[1:]}, denied), "--repo", REPO, "--since", "2026-12-10T05:53:30Z")
+    assert code == 4
+    assert lines[-1] == "KODY_MONITOR_UNAVAILABLE erro permanente: HTTP 403: Forbidden"
+    assert sleeps == []                               # não tenta de novo
+
+
+def test_narrate_da_sinal_de_vida_antes_da_primeira_execucao(monitor, runs):
+    old = {"runs": runs[1:]}
+    code, lines = monitor(Kodus(old, old, old, {"runs": runs}),
+                          "--repo", REPO, "--since", "2026-12-10T05:53:30Z", "--narrate", "--heartbeat", "0")
+    assert code == 0
+    assert lines[0] == "[Kody #7] Pedido feito; esperando o Kody pegar a revisão."
+    assert re.fullmatch(r"\[Kody #7\] \d+m?\d*s · Pedido feito; esperando o Kody pegar a revisão\.", lines[1])
+    assert lines[-1].startswith("[Kody #7] ✅ concluído")
+
+
 def test_execucao_como_script_devolve_o_codigo_de_saida(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["kody_progress.py", "7", "--since", "ontem"])
     with pytest.raises(SystemExit) as exit_:
@@ -405,7 +454,7 @@ def test_historico_grava_e_ignora_linha_ruim(kp):
     assert kp.load_history() == []
     kp.record_history(40, 300.04)
     with kp.history_path().open("a") as fh:
-        fh.write('{"lines": "x", "secs": 1}\n\n')
+        fh.write('{"lines": "x", "secs": 1}\n\nnull\n123\n[]\n"texto"\n')
     rows = kp.load_history()
     assert [(r["lines"], r["secs"]) for r in rows] == [(40, 300.0)]
     kp.history_path().write_text("{quebrado")

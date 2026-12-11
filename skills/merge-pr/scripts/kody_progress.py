@@ -28,6 +28,7 @@ import argparse
 import atexit
 import json
 import os
+import random
 import re
 import signal
 import subprocess
@@ -42,6 +43,10 @@ TERMINAL_SKIP = {"skipped"}
 RUNNING = {"in_progress", "pending", "queued"}
 FAILURES_BEFORE_GIVING_UP = 3
 QUERY_ERRORS = (subprocess.SubprocessError, OSError, json.JSONDecodeError)
+BACKOFF_CAP = 300   # segundos: teto da espera entre tentativas depois de falha
+# Erro da CLI que não passa com nova tentativa: credencial, permissão, PR ou repo inexistente.
+PERMANENT_ERROR = re.compile(r"\b(401|403|404)\b|unauthori[sz]ed|forbidden|not logged in|login|not found",
+                             re.IGNORECASE)
 
 # Quadro de tempo por tamanho do diff revisado (linhas somadas e removidas), em segundos:
 # mediana e p80 de 74 revisões concluídas em 4 repos (2026-12-08 a 2026-12-10). Quase todo o
@@ -108,6 +113,20 @@ def fetch_runs(pr: int, repo_id: str) -> list[dict]:
     return json.loads(out).get("runs", [])
 
 
+def permanent_error(exc: BaseException) -> bool:
+    """Falha que nova tentativa não resolve: a CLI sumiu ou recusou a credencial/o acesso."""
+    if isinstance(exc, FileNotFoundError):
+        return True
+    if isinstance(exc, subprocess.CalledProcessError):
+        return bool(PERMANENT_ERROR.search(f"{exc.stderr or ''} {exc.output or ''}"))
+    return False
+
+
+def backoff(interval: int, failures: int) -> float:
+    """Espera exponencial com jitter entre tentativas que falharam (1ª falha ≈ interval)."""
+    return min(BACKOFF_CAP, interval * 2 ** (failures - 1)) * random.uniform(0.5, 1.5)
+
+
 def started_at(run_: dict) -> datetime | None:
     return parse_iso((run_.get("automationExecution") or {}).get("createdAt"))
 
@@ -163,7 +182,9 @@ def load_history() -> list[dict]:
         rows = [json.loads(line) for line in history_path().read_text(encoding="utf-8").splitlines() if line.strip()]
     except (OSError, json.JSONDecodeError):
         return []
-    return [r for r in rows if isinstance(r.get("lines"), int) and isinstance(r.get("secs"), (int, float))]
+    # Linha JSON válida que não é objeto (`null`, `[]`) é descartada, não derruba o monitor.
+    return [r for r in rows if isinstance(r, dict)
+            and isinstance(r.get("lines"), int) and isinstance(r.get("secs"), (int, float))]
 
 
 def record_history(lines: int, secs: float) -> None:
@@ -415,8 +436,9 @@ class Monitor:
         if note != self.last_note:
             self.say(f"{note} {ritmo[0].upper()}{ritmo[1:]}." if ritmo else note)
             self.last_note = note
-        elif ritmo and time.monotonic() - self.last_print >= self.args.heartbeat:
-            self.say(f"{fmt_elapsed(elapsed)} · {ritmo}.")
+        elif time.monotonic() - self.last_print >= self.args.heartbeat:
+            # Antes da primeira execução não há ritmo: o aviso diz há quanto tempo espera.
+            self.say(f"{fmt_elapsed(elapsed)} · {ritmo}." if ritmo else f"{fmt_elapsed(elapsed)} · {note}")
 
     def finish(self, info: dict) -> int:
         started = parse_iso(info["startedAt"]) or self.since
@@ -442,10 +464,14 @@ class Monitor:
                 failures = 0
             except QUERY_ERRORS as exc:
                 failures += 1
+                if permanent_error(exc):
+                    detail = (getattr(exc, "stderr", "") or str(exc)).strip()[:300]
+                    print(f"KODY_MONITOR_UNAVAILABLE erro permanente: {detail}", flush=True)
+                    return 4
                 if failures >= FAILURES_BEFORE_GIVING_UP:
                     print(f"KODY_MONITOR_UNAVAILABLE {failures} consultas seguidas falharam: {exc}", flush=True)
                     return 4
-                time.sleep(self.args.interval)
+                time.sleep(backoff(self.args.interval, failures))
                 continue
             info = describe(current) if current else None
             if info and info["status"] not in RUNNING:
