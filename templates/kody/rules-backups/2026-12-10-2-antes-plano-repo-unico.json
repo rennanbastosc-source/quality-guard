@@ -1,0 +1,135 @@
+{
+  "snapshot": "antes do primeiro plano, focado num repo só (rule do Rails já apagada)",
+  "taken_at": "2026-12-10T18:01:24-03:00",
+  "rules": [
+    {
+      "title": "Enforce Engine Strictness",
+      "status": "active",
+      "severity": "medium",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Ensure a `.pnpmrc` file exists at the root containing `engine-strict=true` to enforce the Node.js version constraints defined in `package.json` and prevent runtime errors."
+    },
+    {
+      "title": "Enforce Private Package Flag",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Ensure the `package.json` file contains `\"private\": true` to prevent accidental publication of internal source code to the public npm registry."
+    },
+    {
+      "title": "Prevent Hardcoded Secrets in Manifest",
+      "status": "active",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Ensure `package.json` does not contain hardcoded API keys, tokens, or passwords within scripts or configuration fields to prevent credential leakage."
+    },
+    {
+      "title": "Bound reconnect attempts for permanent close codes",
+      "status": "active",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do not derive cohort counts by subtracting unrelated totals",
+      "status": "active",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do not reconnect after a failed credential reset",
+      "status": "active",
+      "severity": "critical",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Ignore connection events from retired sockets",
+      "status": "active",
+      "severity": "medium",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Invalidate all in-memory auth state when clearing credentials",
+      "status": "active",
+      "severity": "critical",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Pairing requests must invalidate existing sessions",
+      "status": "active",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Roll back account creation when verification email fails",
+      "status": "active",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Derive TypeScript types from validation schemas",
+      "status": "paused",
+      "severity": "low",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Avoid duplicating runtime schemas and TypeScript types; derive types from constants/functions or declare as const tuples."
+    },
+    {
+      "title": "Include testing evidence or steps-to-reproduce",
+      "status": "paused",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Provide explicit verification steps (manual or automated), expected vs actual outcomes, and attach any logs or screenshots relevant to the changes."
+    },
+    {
+      "title": "Base liveness checks on heartbeat timestamps, not state-transition timestamps",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Detect pending migrations with an explicit deployment manifest",
+      "status": "paused",
+      "severity": "critical",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do Not Rely Solely on `close` Events to Detect a Dead Connection",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Make production deploy guards reject unexpected states",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Normalize content before computing deterministic hashes",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Respect documented optional configuration fields",
+      "status": "paused",
+      "severity": "medium",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Validate migrations against a real database",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    }
+  ]
+}

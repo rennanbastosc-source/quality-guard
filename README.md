@@ -147,6 +147,8 @@ cp "$QG/templates/kody/kodus-config.yml" kodus-config.yml
 3. O Kody escreve **só em comentários**: `summary.generatePRSummary: false` impede que ele reescreva a descrição da PR com o resumo dele (o padrão `replace` apaga o texto do autor).
 4. Não instale o `kodus hook install`: ele grava em `.git/hooks/pre-push` e ignora `core.hooksPath`, então nem rodaria num repo com o hook deste template, e revisaria a cada push.
 
+As Kody Rules (o plano free aceita 10 ativas) e os snapshots delas ficam em [`templates/kody/rules-backups/`](templates/kody/rules-backups/README.md).
+
 Para conferir: cada push passa a gerar uma execução `skipped` com "Automated Review is disabled" no histórico (`kodus pr reviews <N> --repo-id <id do repo no GitHub>`).
 
 ## Testes do próprio template

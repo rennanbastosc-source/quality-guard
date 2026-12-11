@@ -1,0 +1,204 @@
+{
+  "snapshot": "suite global atual",
+  "taken_at": "2026-12-10T22:42:39-03:00",
+  "rules": [
+    {
+      "title": "Clearing auth must invalidate every copy of the session",
+      "status": "active",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "On logout, 401, revoked credentials or re-pairing, invalidate all state derived from the session: persisted credentials, in-memory caches, key stores, tokens and pending pairing data. A new pairing or login request must replace an existing session instead of being ignored. If the cleanup fails, do not automatically log in again with the revoked credential: mark the session as logged out and retry the cleanup first. This rule is language-agnostic: apply it to every source, script, configuration, SQL and CI file, including TypeScript, JavaScript, Python, Ruby, Go, Lua, shell and YAML."
+    },
+    {
+      "title": "External calls must have timeouts and real cancellation",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Every call to a network service, database, LLM, subprocess or queue must have an explicit timeout. When a timeout or cancellation fires, abort the underlying operation (AbortController, context cancellation, task cancel), not just stop waiting for it, so it cannot keep consuming resources or write results later."
+    },
+    {
+      "title": "Guards and checks must fail closed",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Authorization, validation, deploy guards, health and smoke checks must accept only explicitly allowed states and treat missing, empty, unknown or malformed values as failures. Checking only for known bad values fails open. A deploy guard must also reject untracked files, and a smoke check must treat timeouts and unexpected statuses as failures. This rule is language-agnostic: apply it to every source, script, configuration, SQL and CI file, including TypeScript, JavaScript, Python, Ruby, Go, Lua, shell and YAML."
+    },
+    {
+      "title": "List queries must be scoped, bounded and paginated",
+      "status": "active",
+      "severity": "medium",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Queries, endpoints and API calls that return collections must have an explicit scope filter and a limit, with real pagination or search when the caller may need more rows. A fixed cap without pagination silently hides records, and loading a whole table or remote collection into memory is not allowed in request paths."
+    },
+    {
+      "title": "Liveness must come from an active heartbeat, not from last events",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Health, liveness and staleness checks must compare against a timestamp refreshed by a periodic heartbeat or probe, never against the time of the last state transition. Do not rely only on close, disconnect or error events to detect a dead connection or worker. After replacing or stopping a connection, socket or worker, ignore events that arrive from the old instance."
+    },
+    {
+      "title": "Multi-step writes must be atomic or compensated",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "When an operation writes in several steps (create record, then send email, create token, call an external API, enqueue work), a failure in a later step must not leave orphan or half-created data. Use a database transaction, an outbox, or an explicit compensating rollback, so a retry starts clean instead of hitting conflicts forever."
+    },
+    {
+      "title": "No secrets in code, config, fixtures or logs",
+      "status": "active",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Never commit API keys, tokens, passwords, private keys or connection strings with credentials in source, config files, manifests, scripts, tests, fixtures or docs. Read them from environment variables or a secret manager. Do not log or return secrets, tokens, full auth headers or personal data in errors and responses; mask them."
+    },
+    {
+      "title": "Retries and reconnects must be bounded and classify errors",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Retry loops, reconnects and polling must use bounded attempts with exponential backoff and jitter. Distinguish transient errors (timeouts, 429, 5xx, network) from permanent ones (400, 401, 403, 404, 405, invalid credentials, permanent close codes): never retry permanent errors forever; stop or back off long and surface a visible error status."
+    },
+    {
+      "title": "Schema migrations must be safe, idempotent and reliably applied",
+      "status": "active",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Database migrations must be idempotent and backward compatible with the code still running during deploy (expand, migrate, then contract; no destructive drop or rename in the same release). Deploy scripts must detect pending migrations from the migration tool's own state or an explicit manifest, never from a shallow git diff that can come back empty. Prove migration correctness against a real database, not only mocks. This rule is language-agnostic: apply it to every source, script, configuration, SQL and CI file, including TypeScript, JavaScript, Python, Ruby, Go, Lua, shell and YAML."
+    },
+    {
+      "title": "State transitions must be conditional and checked",
+      "status": "active",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Status changes for runs, jobs, orders, outbox items or any state machine must be written with a conditional update on the expected current state (compare-and-set), and the affected-row count must be checked before continuing. A late worker, reaper or sweeper must not overwrite a terminal state; cancelling must also cancel pending child work; never report success for something cancelled, expired or failed."
+    },
+    {
+      "title": "Clearing auth must invalidate every copy of the session",
+      "status": "paused",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "On logout, 401, revoked credentials or re-pairing, invalidate all state derived from the session: persisted credentials, in-memory caches, key stores, tokens and pending pairing data. A new pairing or login request must replace an existing session instead of being ignored. If the cleanup fails, do not automatically log in again with the revoked credential: mark the session as logged out and retry the cleanup first."
+    },
+    {
+      "title": "Derive TypeScript types from validation schemas",
+      "status": "paused",
+      "severity": "low",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Avoid duplicating runtime schemas and TypeScript types; derive types from constants/functions or declare as const tuples."
+    },
+    {
+      "title": "Enforce Private Package Flag",
+      "status": "paused",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Ensure the `package.json` file contains `\"private\": true` to prevent accidental publication of internal source code to the public npm registry."
+    },
+    {
+      "title": "Guards and checks must fail closed",
+      "status": "paused",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Authorization, validation, deploy guards, health and smoke checks must accept only explicitly allowed states and treat missing, empty, unknown or malformed values as failures. Checking only for known bad values fails open. A deploy guard must also reject untracked files, and a smoke check must treat timeouts and unexpected statuses as failures."
+    },
+    {
+      "title": "Include testing evidence or steps-to-reproduce",
+      "status": "paused",
+      "severity": "high",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Provide explicit verification steps (manual or automated), expected vs actual outcomes, and attach any logs or screenshots relevant to the changes."
+    },
+    {
+      "title": "Schema migrations must be safe, idempotent and reliably applied",
+      "status": "paused",
+      "severity": "critical",
+      "scope": "file",
+      "path": "**/*",
+      "repository": "global",
+      "rule": "Database migrations must be idempotent and backward compatible with the code still running during deploy (expand, migrate, then contract; no destructive drop or rename in the same release). Deploy scripts must detect pending migrations from the migration tool's own state or an explicit manifest, never from a shallow git diff that can come back empty. Prove migration correctness against a real database, not only mocks."
+    },
+    {
+      "title": "Base liveness checks on heartbeat timestamps, not state-transition timestamps",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do Not Rely Solely on `close` Events to Detect a Dead Connection",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do not derive cohort counts by subtracting unrelated totals",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Do not reconnect after a failed credential reset",
+      "status": "paused",
+      "severity": "critical",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Ignore connection events from retired sockets",
+      "status": "paused",
+      "severity": "medium",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Normalize content before computing deterministic hashes",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Pairing requests must invalidate existing sessions",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Respect documented optional configuration fields",
+      "status": "paused",
+      "severity": "medium",
+      "repository": "repo-specific"
+    },
+    {
+      "title": "Validate migrations against a real database",
+      "status": "paused",
+      "severity": "high",
+      "repository": "repo-specific"
+    }
+  ]
+}
