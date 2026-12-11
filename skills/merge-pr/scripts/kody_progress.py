@@ -44,9 +44,10 @@ RUNNING = {"in_progress", "pending", "queued"}
 FAILURES_BEFORE_GIVING_UP = 3
 QUERY_ERRORS = (subprocess.SubprocessError, OSError, json.JSONDecodeError)
 BACKOFF_CAP = 300   # segundos: teto da espera entre tentativas depois de falha
-# Erro da CLI que não passa com nova tentativa: credencial, permissão, PR ou repo inexistente.
-PERMANENT_ERROR = re.compile(r"\b(401|403|404)\b|unauthori[sz]ed|forbidden|not logged in|login|not found",
-                             re.IGNORECASE)
+# Erro da CLI que não passa com nova tentativa: credencial recusada ou acesso negado. `404`,
+# `not found` e `login` ficam de fora: aparecem também em falha passageira (o Kody ainda sem a
+# execução recém-pedida, DNS), e sair na primeira delas tiraria a statusline da revisão inteira.
+PERMANENT_ERROR = re.compile(r"\b(401|403)\b|unauthori[sz]ed|forbidden|not logged in", re.IGNORECASE)
 
 # Quadro de tempo por tamanho do diff revisado (linhas somadas e removidas), em segundos:
 # mediana e p80 de 74 revisões concluídas em 4 repos (2026-12-08 a 2026-12-10). Quase todo o
@@ -118,13 +119,13 @@ def permanent_error(exc: BaseException) -> bool:
     if isinstance(exc, FileNotFoundError):
         return True
     if isinstance(exc, subprocess.CalledProcessError):
-        return bool(PERMANENT_ERROR.search(f"{exc.stderr or ''} {exc.output or ''}"))
+        return bool(PERMANENT_ERROR.search(exc.stderr or ""))
     return False
 
 
 def backoff(interval: int, failures: int) -> float:
     """Espera exponencial com jitter entre tentativas que falharam (1ª falha ≈ interval)."""
-    return min(BACKOFF_CAP, interval * 2 ** (failures - 1)) * random.uniform(0.5, 1.5)
+    return min(BACKOFF_CAP, interval * 2 ** (failures - 1) * random.uniform(0.5, 1.5))
 
 
 def started_at(run_: dict) -> datetime | None:
@@ -465,7 +466,7 @@ class Monitor:
             except QUERY_ERRORS as exc:
                 failures += 1
                 if permanent_error(exc):
-                    detail = (getattr(exc, "stderr", "") or str(exc)).strip()[:300]
+                    detail = " ".join((getattr(exc, "stderr", "") or str(exc)).split())[:300]   # uma linha só
                     print(f"KODY_MONITOR_UNAVAILABLE erro permanente: {detail}", flush=True)
                     return 4
                 if failures >= FAILURES_BEFORE_GIVING_UP:

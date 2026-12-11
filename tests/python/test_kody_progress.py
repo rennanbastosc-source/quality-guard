@@ -335,8 +335,10 @@ def test_falhas_esperam_com_backoff_exponencial_e_jitter(kp, monitor, runs, monk
 
 
 def test_backoff_tem_teto(kp, monkeypatch):
+    monkeypatch.setattr(kp.random, "uniform", lambda a, b: b)
+    assert kp.backoff(20, 10) == kp.BACKOFF_CAP              # o jitter não passa do teto
     monkeypatch.setattr(kp.random, "uniform", lambda a, b: a)
-    assert kp.backoff(20, 10) == kp.BACKOFF_CAP * 0.5
+    assert kp.backoff(20, 10) == kp.BACKOFF_CAP
 
 
 @pytest.mark.parametrize(("error", "permanent"), [
@@ -345,6 +347,9 @@ def test_backoff_tem_teto(kp, monkeypatch):
     (subprocess.CalledProcessError(1, ["kodus"], stderr="not logged in"), True),
     (FileNotFoundError("kodus"), True),
     (subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 502 Bad Gateway"), False),
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 404: review not found"), False),
+    (subprocess.CalledProcessError(1, ["kodus"], stderr="please login again later"), False),
+    (subprocess.CalledProcessError(1, ["kodus"], output="403 no stdout", stderr=""), False),
     (subprocess.TimeoutExpired(["kodus"], 60), False),
     (json.JSONDecodeError("x", "y", 0), False),
 ])
@@ -355,10 +360,10 @@ def test_permanent_error(kp, error, permanent):
 def test_erro_permanente_no_laco_sai_4_sem_nova_tentativa(kp, monitor, runs, monkeypatch):
     sleeps = []
     monkeypatch.setattr(kp.time, "sleep", sleeps.append)
-    denied = subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 403: Forbidden\n")
+    denied = subprocess.CalledProcessError(1, ["kodus"], stderr="HTTP 403: Forbidden\n  at kodus\n")
     code, lines = monitor(Kodus({"runs": runs[1:]}, denied), "--repo", REPO, "--since", "2026-12-10T05:53:30Z")
     assert code == 4
-    assert lines[-1] == "KODY_MONITOR_UNAVAILABLE erro permanente: HTTP 403: Forbidden"
+    assert lines == ["KODY_MONITOR_UNAVAILABLE erro permanente: HTTP 403: Forbidden at kodus"]   # uma linha
     assert sleeps == []                               # não tenta de novo
 
 
