@@ -5,7 +5,7 @@ updated: 2026-12-11
 status: active
 project: "quality-guard"
 module: "templates-outros"
-verified_against: "f5ff82c"
+verified_against: "2290142"
 covers:
   - "templates/python/**"
   - "templates/go/**"
