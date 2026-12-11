@@ -32,6 +32,12 @@ kodus rules create --repo-id global --path '**/*' --scope file \
   --severity <severity> --title "<title>" --rule "<rule>"
 ```
 
-Uma rule criada **sem exemplos** roda em todas as extensões. Ao reaproveitar uma rule antiga com `kodus rules update`, o Kody mantém os exemplos dela, que a CLI não edita, e deduz deles um filtro de extensões (por exemplo, só shell). Por isso, para mudar o alcance de uma rule, crie outra em vez de atualizar.
+O Kody deduz de cada rule um filtro de extensões (`fileScope.extensions` no `kodus rules view --json`) a partir dos **exemplos** e do **texto**. No teste de restauração, as 7 rules ativas sem exemplos ficaram sem filtro. Já a versão antiga da rule de migrations, recriada sem exemplos, ficou restrita a 10 extensões por causa do texto. As 3 rules recriadas em 2026-12-10 (migrations, auth e guards) terminam com a frase "This rule is language-agnostic: apply it to every source, script, configuration, SQL and CI file…", e com ela ficaram sem filtro. Ao recriar uma rule, conserve essa frase e confira o filtro alguns segundos depois de criar.
+
+Para mudar o alcance de uma rule, crie outra em vez de atualizar: o `kodus rules update` mantém os exemplos antigos, que a CLI não edita.
+
+## Restauração testada
+
+Em 2026-12-11, as 16 rules globais de `2026-12-10-5-suite-global-atual.json` foram recriadas no Kodus a partir deste JSON, como cópias com o prefixo `[restore-test]`. Título, texto, severidade, escopo e path saíram idênticos aos do snapshot. Com 10 rules ativas, cada rule nova nasce `paused` e `lockedByPlan`, sem tirar nenhuma ativa do lugar. Por isso dá para testar sem afetar revisões, e por isso uma restauração de verdade precisa pausar antes as rules que vão sair. As cópias foram apagadas e o estado conferido igual ao de antes.
 
 Mexa nas rules só quando nenhuma revisão estiver em andamento: o check `Kody Code Review` de todas as PRs abertas deve estar `completed`.
