@@ -5,7 +5,7 @@ updated: 2026-12-11
 status: active
 project: "quality-guard"
 module: "plugin-instalacao"
-verified_against: "256ad24"
+verified_against: "f5ff82c"
 covers:
   - "README.md"
   - ".claude-plugin/*"

@@ -5,7 +5,7 @@ updated: 2026-12-11
 status: active
 project: "quality-guard"
 module: "templates-outros"
-verified_against: "256ad24"
+verified_against: "f5ff82c"
 covers:
   - "templates/python/**"
   - "templates/go/**"
@@ -34,6 +34,7 @@ Os modelos de configuração que os projetos das outras stacks copiam para ter c
 | `templates/go/golangci.yml` | `golangci-lint` v2 com `gocyclo` e `cyclop` |
 | `templates/ruby/rubocop.yml` | `Metrics/CyclomaticComplexity` máx. 15 |
 | `templates/kody/kodus-config.yml` | Kody sob demanda: `automatedReviewActive: false`, `reviewCadence: manual`, só comentários (sem resumo na descrição); vale com "Prefer kodus-config.yml settings" ligado no painel e é lido da raiz da `main` |
+| `templates/kody/rules-backups/` | snapshots limpos das Kody Rules (`AAAA-MM-DD-N-<rótulo>.json`, formato `{snapshot, taken_at, rules}`): rules globais com título, status, severidade, escopo, path e texto; rules de repo só com título, status e severidade. Sem UUIDs, teamId, IDs de repo nem exemplos (o repo é público). O `README.md` da pasta traz a restauração por `kodus rules create --repo-id global` e o teste de restauração de 2026-12-11 |
 | `templates/hooks/pre-push` | recusa push para `refs/heads/main` ou `master` (instalação: `git config core.hooksPath .githooks`; escape: `--no-verify`) |
 | `tests/pre-push.test.mjs` | testes do hook `pre-push` |
 
@@ -42,6 +43,7 @@ Projeto novo copia o modelo da sua stack para a raiz (`pyproject.toml`, `.golang
 
 ## Invariantes e cuidados
 - O Kody é BYOK, pago por chamada: o `kodus-config.yml` é o que impede uma revisão a cada push. A [[Skill merge-pr]] depende disso para pedir uma revisão por rodada.
+- Plano free do Kody: 10 rules ativas. O Kody deduz o filtro de extensões de uma rule pelos exemplos e pelo texto, e o `kodus rules update` mantém os exemplos antigos: mudar o alcance é recriar a rule, com a frase de "language-agnostic" no texto (learning do trail "O Kody deduz o filtro de…"). Mude rules só com o check "Kody Code Review" concluído em todas as PRs abertas.
 - O `pre-push` lê os refs do stdin e ignora o push de remoção (sha zero).
 - A régua de complexidade (15) é a mesma em todas as stacks e na [[Skill quality-guard]].
 
