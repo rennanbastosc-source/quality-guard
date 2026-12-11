@@ -63,17 +63,6 @@ function onPath() {
   return out;
 }
 
-// The global node_modules dir per npm (handles Homebrew/Windows/volta). Queried on demand.
-// child_process is required here, not up top: loading it costs a few ms that
-// PreToolUse, which runs before every shell command, never needs to pay.
-function globalRoot() {
-  try {
-    const { execFileSync } = require('child_process');
-    const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], shell: process.platform === 'win32', windowsHide: true }).trim();
-    return root || null;
-  } catch { return null; /* npm unavailable */ }
-}
-
 // The version of the package a dist/claude dir belongs to, or null if unreadable.
 function versionOf(distClaude) {
   try {
@@ -105,21 +94,18 @@ function best(dirs, name) {
   return bestDir;
 }
 
-function entry(name, cheapOnly) {
-  // Cheap candidates first, and only shell out to npm when every one of them misses.
+function entry(name) {
+  // Resolve existing installations without launching package-manager commands.
   const cheap = [remembered(), ...fromPkg(dir), ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')), ...onPath()];
   const hit = best(cheap, name);
   if (hit) return path.join(hit, name);
-  const gr = cheapOnly ? null : globalRoot();
-  const global = gr && best(PKGS.map((p) => path.join(gr, ...p.split('/'), 'dist', 'claude')), name);
-  if (global) return path.join(global, name);
   return path.join(dir, 'dist', 'claude', name); // last-ditch; import will no-op if absent
 }
 
 // PreToolUse (pre-bash) runs before every shell command: its own small module,
-// found without a subprocess (never npm root -g), or nothing at all.
+// found through the same installation lookup as the session hook.
 const FAST = process.argv[2] === 'pre-bash';
-const target = entry(FAST ? 'pre-bash.js' : "hooks.js", FAST);
+const target = entry(FAST ? 'pre-bash.js' : "hooks.js");
 if (fs.existsSync(target)) import(pathToFileURL(target).href).then((m) => m.main(process.argv[2])).catch(() => { /* trail unavailable — no-op */ });
 else if (['session-start', 'cursor-session-start'].includes(process.argv[2])) offerTrail(process.argv[2] === 'cursor-session-start');
 
