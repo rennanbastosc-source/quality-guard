@@ -27,9 +27,9 @@ Hook `PreToolUse` (matcher `Bash`) do Claude Code que lembra a [[Skill quality-g
 | Arquivo | Papel |
 | :--- | :--- |
 | `hooks/hooks.json` | registra o hook no plugin: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/quality-guard/scripts/commit_reminder.py"`, timeout 10 s |
-| `commit_reminder.py:30` | `STATE`: `~/.cache/quality-guard/reminded.json`, último conteúdo lembrado por repositório |
-| `commit_reminder.py:31` | `COMMIT_RE`: acha `git [-C x] [-c k=v] commit` no comando |
-| `commit_reminder.py:32` | `DOC_RE`: `vault/`, `*.md`, `*.mdx`, `*.txt` não contam como código |
+| `commit_reminder.py:29` | `STATE`: `~/.cache/quality-guard/reminded.json`, último conteúdo lembrado por repositório |
+| `commit_reminder.py:30` | `COMMIT_RE`: acha `git [-C x] [-c k=v] commit` no comando |
+| `commit_reminder.py:31` | `DOC_RE`: `vault/`, `*.md`, `*.mdx`, `*.txt` não contam como código |
 | `commit_reminder.py:68` | `mask_quoted`: esconde aspas e comentários antes de procurar `cd` (ponto do [[60-Achados/quality-guard/QG-004 - hook commit_reminder trata hash no meio de palavra como comentario\|QG-004]]) |
 | `commit_reminder.py:102` | `closed_subshells`: `cd` dentro de `( … )` fechado antes do commit não vale |
 | `commit_reminder.py:114` | `target_dir`: diretório em que o commit roda (os `cd` e o `-C`), ou `None` quando só executando o shell daria para saber |
