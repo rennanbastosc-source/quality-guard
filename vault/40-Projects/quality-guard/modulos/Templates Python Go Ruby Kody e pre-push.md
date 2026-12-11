@@ -1,0 +1,49 @@
+---
+type: project
+created: 2026-12-11
+updated: 2026-12-11
+status: active
+project: "quality-guard"
+module: "templates-outros"
+verified_against: "256ad24"
+covers:
+  - "templates/python/**"
+  - "templates/go/**"
+  - "templates/ruby/**"
+  - "templates/kody/**"
+  - "templates/hooks/**"
+  - "tests/pre-push.test.mjs"
+tags:
+  - project
+  - quality-guard
+  - modulo
+  - modulo/templates-outros
+---
+
+# Templates Python, Go, Ruby, Kody e pre-push
+
+## Objetivo
+Os modelos de configuração que os projetos das outras stacks copiam para ter complexidade ≤ 15 e cobertura no CI, mais dois modelos transversais: o `kodus-config.yml` que deixa o Kody só sob demanda e o hook `pre-push` que bloqueia push direto na branch principal.
+
+## Arquitetura e ponteiros
+
+| Arquivo | Papel |
+| :--- | :--- |
+| `templates/python/pyproject.quality.toml` | ruff com `C901` e `max-complexity = 15`; pytest com cobertura de branches e `--cov-fail-under=95` |
+| `templates/python/ci-workflow-snippet.yml` | modelo de `ci.yml` Python (Ruff, pytest, diff-cover) |
+| `templates/go/golangci.yml` | `golangci-lint` v2 com `gocyclo` e `cyclop` |
+| `templates/ruby/rubocop.yml` | `Metrics/CyclomaticComplexity` máx. 15 |
+| `templates/kody/kodus-config.yml` | Kody sob demanda: `automatedReviewActive: false`, `reviewCadence: manual`, só comentários (sem resumo na descrição); vale com "Prefer kodus-config.yml settings" ligado no painel e é lido da raiz da `main` |
+| `templates/hooks/pre-push` | recusa push para `refs/heads/main` ou `master` (instalação: `git config core.hooksPath .githooks`; escape: `--no-verify`) |
+| `tests/pre-push.test.mjs` | testes do hook `pre-push` |
+
+## Fluxos
+Projeto novo copia o modelo da sua stack para a raiz (`pyproject.toml`, `.golangci.yml`, `.rubocop.yml`), o `pre-push` para `.githooks/` e o `kodus-config.yml` para a raiz. O README descreve a adoção por stack.
+
+## Invariantes e cuidados
+- O Kody é BYOK, pago por chamada: o `kodus-config.yml` é o que impede uma revisão a cada push. A [[Skill merge-pr]] depende disso para pedir uma revisão por rodada.
+- O `pre-push` lê os refs do stdin e ignora o push de remoção (sha zero).
+- A régua de complexidade (15) é a mesma em todas as stacks e na [[Skill quality-guard]].
+
+## Relacionados
+- [[Templates JS-TS]] · [[Skill merge-pr]] · [[Gate e CI do repo]]
