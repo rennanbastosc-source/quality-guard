@@ -94,20 +94,99 @@ function best(dirs, name) {
   return bestDir;
 }
 
-function entry(name) {
-  // Resolve existing installations without launching package-manager commands.
+// These fallbacks only inspect tools and packages outside the checkout.
+function outsideCheckout(candidate) {
+  if (!candidate || !path.isAbsolute(candidate)) return null;
+  try {
+    const real = fs.realpathSync(candidate);
+    const relative = path.relative(fs.realpathSync(dir), real);
+    return relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative) ? real : null;
+  } catch {
+    return null;
+  }
+}
+
+function query(executable, args) {
+  try {
+    const { execFileSync } = require('child_process');
+    return execFileSync(executable, args, {
+      cwd: os.homedir(),
+      shell: false,
+      timeout: 1500,
+      maxBuffer: 64 * 1024,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      windowsHide: true,
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function packageEntries(modules) {
+  return PKGS.map((pkg) => outsideCheckout(path.join(modules, ...pkg.split('/'), 'dist', 'claude')));
+}
+
+function npmGlobalCandidates() {
+  const node = outsideCheckout(process.execPath);
+  if (!node) return [];
+  const bin = path.dirname(node);
+  const modules = process.platform === 'win32'
+    ? path.join(bin, 'node_modules')
+    : path.join(bin, '..', 'lib', 'node_modules');
+  // A system npm can link to npm-cli.js from the Node bin directory.
+  const npmBin = process.platform !== 'win32' && outsideCheckout(path.join(bin, 'npm'));
+  const cli = outsideCheckout(path.join(modules, 'npm', 'bin', 'npm-cli.js')) ||
+    (npmBin && path.basename(npmBin) === 'npm-cli.js' ? npmBin : null);
+  const root = cli && outsideCheckout(query(node, [cli, 'root', '-g']));
+  return root ? packageEntries(root) : [];
+}
+
+function voltaExecutable() {
+  const windows = process.platform === 'win32';
+  const defaultHome = windows
+    ? process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Volta')
+    : path.join(os.homedir(), '.volta');
+  const home = process.env.VOLTA_HOME || defaultHome;
+  const candidates = home && path.isAbsolute(home) ? [path.join(home, 'bin', windows ? 'volta.exe' : 'volta')] : [];
+  // The Windows MSI installs volta.exe separately from the user-level shims.
+  if (windows && process.env.ProgramFiles && path.isAbsolute(process.env.ProgramFiles)) {
+    candidates.push(path.join(process.env.ProgramFiles, 'Volta', 'volta.exe'));
+  }
+  return candidates.map(outsideCheckout).find(Boolean);
+}
+
+function voltaCandidates() {
+  const volta = voltaExecutable();
+  if (!volta) return [];
+  return ['trail', 'graft'].flatMap((name) => {
+    const target = outsideCheckout(query(volta, ['which', name]));
+    if (!target) return [];
+    const prefix = path.dirname(path.dirname(target));
+    // On Windows a command shim can sit beside the package instead of linking to its JS file.
+    return [
+      outsideCheckout(pkgAbove(target)),
+      ...packageEntries(path.join(prefix, 'node_modules')),
+      ...packageEntries(path.join(prefix, 'lib', 'node_modules')),
+    ];
+  });
+}
+
+function entry(name, allowQueries) {
   const cheap = [remembered(), ...fromPkg(dir), ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')), ...onPath()];
-  const hit = best(cheap, name);
+  const hit = best(cheap, name) || (allowQueries &&
+    (best(npmGlobalCandidates(), name) || best(voltaCandidates(), name)));
   if (hit) return path.join(hit, name);
   return path.join(dir, 'dist', 'claude', name); // last-ditch; import will no-op if absent
 }
 
 // PreToolUse (pre-bash) runs before every shell command: its own small module,
-// found through the same installation lookup as the session hook.
+// found without subprocesses, or nothing at all.
 const FAST = process.argv[2] === 'pre-bash';
-const target = entry(FAST ? 'pre-bash.js' : "hooks.js");
+const SESSION_START = ['session-start', 'cursor-session-start'].includes(process.argv[2]);
+const target = entry(FAST ? 'pre-bash.js' : "hooks.js", SESSION_START);
 if (fs.existsSync(target)) import(pathToFileURL(target).href).then((m) => m.main(process.argv[2])).catch(() => { /* trail unavailable — no-op */ });
-else if (['session-start', 'cursor-session-start'].includes(process.argv[2])) offerTrail(process.argv[2] === 'cursor-session-start');
+else if (SESSION_START) offerTrail(process.argv[2] === 'cursor-session-start');
 
 function offerTrail(cursor) {
   const learnings = path.join(dir, '.trail', 'learnings');

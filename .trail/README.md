@@ -10,7 +10,11 @@ next session, yours or a teammate's, starts from it instead of digging again.
                With trail installed it hands over to trail. Without it, it
                shows Claude these learnings and offers to set trail up.
 
-Commit this folder and `.claude/settings.json` once. After that, commit new
-learnings with the change they came from. Learnings are short summaries, never
-transcripts, and plain markdown without trail installed. What
-`.trail/.gitignore` lists stays on each machine.
+Commit `.claude/settings.json`, this README, `.trail/.gitignore`,
+`.trail/hook.cjs`, and `.trail/learnings/`. Commit new learnings with the
+change they came from. Learnings are short Markdown summaries.
+
+Keep the install record (`~/.trail/install.json`), cache, and statusline on
+each machine. If a teammate installed Trail with npm or Volta, the session
+hook can find it on the first checkout. Anyone without Trail gets the
+shared learnings from this checkout.
