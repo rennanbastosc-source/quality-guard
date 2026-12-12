@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,7 +44,7 @@ function setup(t) {
       const responses = ${JSON.stringify(responses)};
       require('node:child_process').execFileSync = (command, args, options) => {
         fs.appendFileSync(${JSON.stringify(trace)}, JSON.stringify({
-          command, args, shell: options.shell, cwd: options.cwd,
+          command, args, shell: options.shell, cwd: options.cwd, timeout: options.timeout,
         }) + '\\n');
         return responses[args.slice(-2).join(' ')] ?? '';
       };
@@ -72,6 +72,7 @@ function setup(t) {
     for (const call of calls) {
       assert.equal(call.shell, false);
       assert.equal(call.cwd, home);
+      assert.equal(call.timeout, 500);
     }
     return { stdout: result.stdout, calls };
   }
@@ -83,10 +84,11 @@ function fixtureFile(path, content = '') {
   writeFileSync(path, content);
 }
 
-function fakePackage(modules) {
+function fakePackage(modules, version = '0.30.5', output = 'Trail loaded') {
   const pkg = join(modules, trailPackage);
-  fixtureFile(join(pkg, 'package.json'), JSON.stringify({ name: trailPackage, version: '0.30.5' }));
-  fixtureFile(join(pkg, 'dist', 'claude', 'hooks.js'), "module.exports.main = () => process.stdout.write('Trail loaded');");
+  fixtureFile(join(pkg, 'package.json'), JSON.stringify({ name: trailPackage, version }));
+  fixtureFile(join(pkg, 'dist', 'claude', 'hooks.js'),
+    `module.exports.main = () => process.stdout.write(${JSON.stringify(output)});`);
 }
 
 test('SessionStart invokes Node directly and reads learnings without a Trail installation', (t) => {
@@ -106,7 +108,7 @@ test('finds Trail in a custom npm prefix through the runtime npm CLI', (t) => {
   fakePackage(modules);
   const { stdout, calls } = run({ 'root -g': modules });
   assert.equal(stdout, 'Trail loaded');
-  assert.deepEqual(calls.map(({ command, args }) => [command, args]), [[node, [npm, 'root', '-g']]]);
+  assert.deepEqual(calls.map(({ command, args }) => [command, args]), [[realpathSync(node), [realpathSync(npm), 'root', '-g']]]);
 });
 
 test('finds Trail through Volta after npm returns no matching package', (t) => {
@@ -121,9 +123,30 @@ test('finds Trail through Volta after npm returns no matching package', (t) => {
   const { stdout, calls } = run({ 'which trail': binary });
   assert.equal(stdout, 'Trail loaded', JSON.stringify(calls));
   assert.deepEqual(calls.map(({ command, args }) => [command, args]), [
-    [node, [npm, 'root', '-g']],
-    [volta, ['which', 'trail']],
-    [volta, ['which', 'graft']],
+    [realpathSync(node), [realpathSync(npm), 'root', '-g']],
+    [realpathSync(volta), ['which', 'trail']],
+    [realpathSync(volta), ['which', 'graft']],
+  ]);
+});
+
+test('chooses the newer Volta package over an older checkout package', (t) => {
+  const { fixture, project, node, npm, volta, run } = setup(t);
+  fakePackage(join(project, 'node_modules'), '0.30.4', 'Older checkout Trail');
+
+  const prefix = join(fixture, 'Volta package');
+  const modules = join(windows ? prefix : join(prefix, 'lib'), 'node_modules');
+  const binary = join(prefix, 'bin', windows ? 'trail.cmd' : 'trail');
+  fixtureFile(npm);
+  fixtureFile(volta);
+  fixtureFile(binary);
+  fakePackage(modules, '0.30.6', 'Newer Volta Trail');
+
+  const { stdout, calls } = run({ 'which trail': binary });
+  assert.equal(stdout, 'Newer Volta Trail');
+  assert.deepEqual(calls.map(({ command, args }) => [command, args]), [
+    [realpathSync(node), [realpathSync(npm), 'root', '-g']],
+    [realpathSync(volta), ['which', 'trail']],
+    [realpathSync(volta), ['which', 'graft']],
   ]);
 });
 
@@ -136,5 +159,6 @@ test('keeps learnings available after failed global discovery and skips queries 
   const { stdout, calls } = run({ 'root -g': local });
   assert.match(JSON.parse(stdout).hookSpecificOutput.additionalContext, /Shared learning fixture/);
   assert.equal(calls.length, 3);
+  assert.deepEqual(calls.map(({ timeout }) => timeout), [500, 500, 500]);
   assert.deepEqual(run({}, 'pre-bash'), { stdout: '', calls: [] });
 });

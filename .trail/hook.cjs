@@ -10,6 +10,7 @@ const dir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 // source were called before the package was published.
 const PKGS = ['@trailhq/trail-code', '@nanonets/graft', '@trailhq/trail'];
 const BINS = process.platform === 'win32' ? ['trail.cmd', 'graft.cmd'] : ['trail', 'graft'];
+const QUERY_TIMEOUT_MS = 500;
 
 // The dist/claude dir this machine's last init ran from, kept in the trail home
 // rather than in this committed file. Only a file we own and no one else can
@@ -112,7 +113,7 @@ function query(executable, args) {
     return execFileSync(executable, args, {
       cwd: os.homedir(),
       shell: false,
-      timeout: 1500,
+      timeout: QUERY_TIMEOUT_MS,
       maxBuffer: 64 * 1024,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -174,9 +175,9 @@ function voltaCandidates() {
 }
 
 function entry(name, allowQueries) {
-  const cheap = [remembered(), ...fromPkg(dir), ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')), ...onPath()];
-  const hit = best(cheap, name) || (allowQueries &&
-    (best(npmGlobalCandidates(), name) || best(voltaCandidates(), name)));
+  const candidates = [remembered(), ...fromPkg(dir), ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')), ...onPath()];
+  if (allowQueries) candidates.push(...npmGlobalCandidates(), ...voltaCandidates());
+  const hit = best(candidates, name);
   if (hit) return path.join(hit, name);
   return path.join(dir, 'dist', 'claude', name); // last-ditch; import will no-op if absent
 }
