@@ -39,6 +39,7 @@ function setup(t) {
     writeFileSync(preload, `
       const fs = require('node:fs');
       process.execPath = ${JSON.stringify(node)};
+      process.env.PROGRAMFILES = ${JSON.stringify(programFiles)};
       require('node:os').homedir = () => ${JSON.stringify(home)};
       const responses = ${JSON.stringify(responses)};
       require('node:child_process').execFileSync = (command, args, options) => {
@@ -59,7 +60,6 @@ function setup(t) {
         PATH: '',
         TRAIL_HOME: join(fixture, 'empty-trail-home'),
         VOLTA_HOME: voltaHome,
-        ProgramFiles: programFiles,
       },
       input: '{}',
       encoding: 'utf8',
@@ -119,7 +119,7 @@ test('finds Trail through Volta after npm returns no matching package', (t) => {
   fixtureFile(binary);
   fakePackage(modules);
   const { stdout, calls } = run({ 'which trail': binary });
-  assert.equal(stdout, 'Trail loaded');
+  assert.equal(stdout, 'Trail loaded', JSON.stringify(calls));
   assert.deepEqual(calls.map(({ command, args }) => [command, args]), [
     [node, [npm, 'root', '-g']],
     [volta, ['which', 'trail']],

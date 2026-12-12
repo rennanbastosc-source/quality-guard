@@ -150,8 +150,9 @@ function voltaExecutable() {
   const home = process.env.VOLTA_HOME || defaultHome;
   const candidates = home && path.isAbsolute(home) ? [path.join(home, 'bin', windows ? 'volta.exe' : 'volta')] : [];
   // The Windows MSI installs volta.exe separately from the user-level shims.
-  if (windows && process.env.ProgramFiles && path.isAbsolute(process.env.ProgramFiles)) {
-    candidates.push(path.join(process.env.ProgramFiles, 'Volta', 'volta.exe'));
+  const programFiles = process.env.PROGRAMFILES;
+  if (windows && programFiles && path.isAbsolute(programFiles)) {
+    candidates.push(path.join(programFiles, 'Volta', 'volta.exe'));
   }
   return candidates.map(outsideCheckout).find(Boolean);
 }
