@@ -1,11 +1,11 @@
 ---
 type: project
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "merge-pr"
-verified_against: "256ad24"
+verified_against: "3282fa1"
 covers:
   - "skills/merge-pr/SKILL.md"
   - "skills/merge-pr/evals/**"

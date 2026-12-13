@@ -1,7 +1,7 @@
 ---
 type: moc
 created: 2026-12-08
-updated: 2026-12-10
+updated: 2026-12-13
 status: evergreen
 tags:
   - moc
@@ -10,7 +10,7 @@ tags:
 
 # 🧠 Second Brain quality-guard — Home
 
-Vault do repositório `quality-guard` (template de qualidade + futuro plugin com as skills `quality-guard`, `create-pr` e `merge-pr`), versionado em `vault/`. O MCP `vault` do plugin obsidian-full-sb chega aqui pelo `.obsidian-vault.toml` da raiz do repo (porta **27126**).
+Vault do repositório `quality-guard` (template de qualidade + futuro plugin com as skills `quality-guard`, `create-pr` e `merge-pr`), versionado em `vault/`. O MCP local `vault`, servido por `bin/vault-router`, lê e grava diretamente nessa pasta por meio do plugin obsidian-full-sb; o leitor humano é `bin/vault-viewer`.
 
 - [[40-Projects/quality-guard/docs/_Docs-Index|Documentação do quality-guard]]
 - [[20-Learnings/_Learnings-MOC|20 · Learnings]]: conhecimento reutilizável, fora do contexto em que surgiu.
