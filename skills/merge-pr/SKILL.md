@@ -57,7 +57,7 @@ depois de qualquer push o head muda e tudo o que foi conferido antes deixa de va
 | CI no head | `ci.yml` e afins | job `Quality` (`.github/workflows/quality.yml`) |
 | Kody (2.4) | sim, sob demanda (`kodus-config.yml`) | sim, sob demanda (`kodus-config.yml` igual ao do sales-agent): siga a 2.4 como está |
 | Migration / deploy | migration antes do merge; `deploy-worker` dispara no merge | sem migration versionada; merge **não** faz deploy (o bot sobe pelo `Atualizar bot.command`, com autorização) |
-| Vault | `vault/` do sales-agent (MCP 27123) | `vault/` deste repo (MCP `vault` do plugin obsidian-full-sb, porta 27124) |
+| Vault | `vault/` do sales-agent, pelo MCP local `vault` do plugin obsidian-full-sb | `vault/` do agentshop-cowork-discord, pelo MCP local `vault` do plugin obsidian-full-sb |
 | Histórico | `obsidian-full-sb:vault-historico` com `--repo ~/Documents/sales-agent` | `obsidian-full-sb:vault-historico` com `--repo ~/Documents/github/agentshop-cowork-discord` |
 
 ## 2. Conferências, na ordem
@@ -237,7 +237,7 @@ ao passo 1, sem forçar. Nunca use `--admin`.
 
 ## 5. Pós-merge (pré-autorizado para a branch desta PR)
 
-1. **Checkout principal com vault sujo:** o MCP do Obsidian grava no `vault/` do checkout
+1. **Checkout principal com vault sujo:** o MCP local `vault` grava no `vault/` do checkout
    principal, e o `git pull` recusa arquivo local modificado. Para cada arquivo modificado em
    `vault/`, compare o **conteúdo** com a base mergeada
    (`git show origin/<base>:<arquivo> | cmp -s - <arquivo>`; não compare saídas de `git diff`,
@@ -245,8 +245,6 @@ ao passo 1, sem forçar. Nunca use `--admin`.
    (`git restore -- <arquivo>`). Arquivo diferente é edição que ainda não está em PR nenhuma:
    deixe como está e avise. Nota nova (não rastreada) idêntica à que entrou na base pode ser
    apagada antes do pull, porque o pull não sobrescreve arquivo não rastreado; diferente, fica.
-   `vault/.obsidian/graph.json` muda sozinho com zoom e estado da tela: não bloqueia o pull se
-   a base não o alterou, e não vai para PR.
 2. `git switch main && git pull --ff-only`.
 3. Worktree da PR: rode `git -C <worktree> status --short --ignored` **antes** de remover.
    - Só artefato gerado (`node_modules`, `dist`, `coverage`) → `git worktree remove --force`.
