@@ -4,7 +4,7 @@
 
 Como funciona:
 - Comando sem `git commit` → sai calado (0 ms de efeito).
-- Commit só de documentação (`vault/`, `*.md`, `*.txt`) → sai calado.
+- Commit só de documentação (`vault/`, `.obsidian-vault.toml` na raiz, `*.md`, `*.mdx`, `*.txt`) → sai calado.
 - Commit com código → na PRIMEIRA tentativa para aquele conjunto exato de mudanças, recusa
   o comando com o lembrete (permissionDecision=deny). O agente roda a quality-guard e tenta
   de novo; a segunda tentativa com o mesmo conteúdo passa sem conferir nada.
@@ -28,7 +28,7 @@ from pathlib import Path
 
 STATE = Path.home() / ".cache" / "quality-guard" / "reminded.json"
 COMMIT_RE = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit(?![-\w])")
-DOC_RE = re.compile(r"(^vault/|\.(md|mdx|txt)$)", re.I)
+DOC_RE = re.compile(r"(^vault/|^\.obsidian-vault\.toml\Z|\.(md|mdx|txt)$)", re.I)
 ADD_RE = re.compile(r"\bgit(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+add\b([^;&|]*)")
 # `cd` com ou sem argumento, seguido de qualquer coisa (`&&`, `||`, `;`, `|`, `)`, redirecionamento).
 CD_RE = re.compile(r"(?:^|[;&|(\n]\s*)cd(?:\s+(\"[^\"]+\"|'[^']+'|[^\s;&|()<>]+))?(?=[\s;&|()<>]|$)")

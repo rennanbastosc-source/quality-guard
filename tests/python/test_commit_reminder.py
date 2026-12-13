@@ -70,10 +70,21 @@ def test_fora_de_repo_git_sai_calado(run_hook, tmp_path):
 def test_commit_so_de_documentacao_sai_calado(run_hook, make_repo):
     repo = make_repo()
     repo.write("README.md")
+    repo.write(".obsidian-vault.toml")
     repo.write("vault/70-Todos/nota.toml")
     repo.write("notas.TXT")
     repo.git("add", "-A")
     assert run_hook("git commit -m docs", repo.path) is None
+
+
+def test_commit_com_config_do_vault_e_toml_de_codigo_lembra(run_hook, make_repo):
+    repo = make_repo()
+    repo.write(".obsidian-vault.toml")
+    repo.write("pyproject.toml")
+    repo.git("add", "-A")
+
+    reason = run_hook("git commit -m config", repo.path)
+    assert "1 arquivo(s) de código (pyproject.toml)" in reason
 
 
 def test_commit_sem_nada_preparado_sai_calado(run_hook, make_repo):
