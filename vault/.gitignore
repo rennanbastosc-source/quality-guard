@@ -1,11 +1,4 @@
-# Configuração local do Obsidian que muda a cada abertura ou guarda segredo
-.obsidian/workspace*.json
-.obsidian/plugins/*/data.json
-# Código de plugin de terceiros: reinstalável pelo Obsidian, não é conteúdo do vault
-.obsidian/plugins/*/main.js
-.obsidian/plugins/*/styles.css
+# Estado local, fora do conteúdo do vault.
+.obsidian/
 .trash/
 .DS_Store
-# Estado de tela (zoom, filtros do grafo) e tema local da máquina
-.obsidian/graph.json
-.obsidian/themes/

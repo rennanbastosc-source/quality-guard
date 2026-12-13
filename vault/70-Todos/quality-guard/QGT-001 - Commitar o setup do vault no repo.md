@@ -2,7 +2,7 @@
 type: todo
 id: QGT-001
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-13
 project: "quality-guard"
 status: feito
 priority: alta
@@ -16,23 +16,17 @@ tags:
 # QGT-001 — Commitar o setup do vault no repo
 
 ## O quê
-Levar para o git, numa branch `chore/vault-obsidian` com PR: `.obsidian-vault.toml` e `vault/` (Home, MOCs, achados QG-001 a QG-003, to-dos, `Todos.base`) com o `.obsidian` versionável:
+O trabalho original era levar para o git, na branch `chore/vault-obsidian`, o marcador `.obsidian-vault.toml` e o vault `vault/`, com os cinco arquivos de configuração do Obsidian versionados: `app.json`, `appearance.json`, `core-plugins.json`, `community-plugins.json` e `plugins/mcp-server/manifest.json`. Esse requisito foi atendido pela PR #2, conforme registrado no [[10-Daily/2026-12-08|histórico de 2026-12-08]].
 
-- `vault/.obsidian/app.json`, `appearance.json`, `core-plugins.json`;
-- `vault/.obsidian/community-plugins.json`, com `mcp-server` habilitado;
-- `vault/.obsidian/plugins/mcp-server/manifest.json`.
-
-Ficam fora, pelo `vault/.gitignore`: `plugins/*/data.json` (porta e token do MCP Server), `plugins/*/main.js` e `styles.css` (código do plugin, reinstalável), `workspace*.json`, `graph.json` e `themes/`.
-
-Limite: sem `main.js` e `data.json` no git, um clone novo tem o plugin listado mas não o código nem a porta. Nessa máquina é preciso instalar o MCP Server pelo Obsidian (Plugins da comunidade) e configurar uma porta livre entre 27123 e 27130, além de liberar o vault em `trusted_vaults`.
+## Estado atual
+O vault continua versionado em `vault/`, mas a pasta `vault/.obsidian/` agora fica fora do git por `vault/.gitignore`. O MCP local `vault`, servido por `bin/vault-router`, lê e grava diretamente no diretório do vault; o leitor humano é `bin/vault-viewer`. O setup atual não depende do app Obsidian, de porta, token, plugin MCP Server ou CLI `obsidian`.
 
 ## Por quê
-Hoje o setup só existe no checkout local (arquivos não rastreados). Sem commit, o marcador não chega a worktrees nem a outra máquina, e os achados se perdem num `git clean`.
+Na época, o setup precisava chegar às worktrees e a outra máquina pelo repositório, para que o marcador e as notas do vault não ficassem apenas no checkout local nem se perdessem num `git clean`.
 
 ## Como saber que terminou
-- PR mergeada em `main` com os arquivos acima e sem `vault/.obsidian/plugins/*/data.json`.
-- `git ls-tree -r --name-only origin/main -- vault/.obsidian` lista os cinco arquivos de `.obsidian` acima.
-- `git status --short` limpo no checkout principal depois do pull.
+- Critério histórico cumprido: PR #2 foi mergeada em `main` e o conteúdo foi conferido na época com os cinco arquivos de configuração em `vault/.obsidian/`.
+- Estado atual: `vault/.obsidian/` é ignorada pelo git; o acesso ao conteúdo do vault é feito pelo MCP local `vault` e pelo leitor `bin/vault-viewer`.
 
 ## Histórico
 - 2026-12-08: criado. Commit, push e PR esperam autorização explícita do usuário.

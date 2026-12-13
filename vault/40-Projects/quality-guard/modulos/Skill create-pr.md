@@ -1,11 +1,11 @@
 ---
 type: project
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "create-pr"
-verified_against: "256ad24"
+verified_against: "3282fa1"
 covers:
   - "skills/create-pr/**"
 tags:
@@ -33,7 +33,6 @@ Abre ou atualiza o Pull Request da branch atual com as checagens do repo e um co
 | `skills/create-pr/SKILL.md:235` | seção 4, push e PR: corpo em arquivo novo no scratchpad, `--body-file`, labels só existentes, template do corpo |
 | `skills/create-pr/SKILL.md:334` | atualizar o corpo de um PR sem apagar blocos de bot |
 | `skills/create-pr/SKILL.md:359` | resumo final ao usuário |
-| `skills/create-pr/evals/<caso>/` | 3 evals (`case.yaml`, `prompt.md`, `graders/`, `files/fixture.md`, `place-files.sh` que copia `files/` para o diretório do caso) |
 
 Evals: `fix-fsm-migration-atualiza-pr` (atualiza PR existente, preserva bloco de bot, avisa migration), `rota-cupom-com-issue` (`Refs` em vez de `Closes` quando um critério não tem prova), `tela-dashboard-com-lacunas` (declara o que não foi feito, sem marcador de rascunho).
 
@@ -45,6 +44,7 @@ Onde estou → commit → rebase → checagens (falhou: corrige ou para) → con
 - Corpo sempre por `--body-file` com nome único (branch e hora): crase, aspas e `$` quebram o `--body`, e um nome fixo colide com outra sessão.
 - Não abrir PR vermelho "para o CI ver", não afrouxar asserção nem baixar threshold.
 - O texto descreve o sales-agent; outro repo se traduz pela tabela "Projetos". Repo novo atendido entra ali e na mesma tabela da [[Skill merge-pr]] e da [[Skill quality-guard]].
+- O anti-drift consulta as notas do repo pelo MCP local `vault` do plugin obsidian-full-sb, sem depender de porta do Obsidian.
 
 ## Relacionados
 - [[Skill quality-guard]] · [[Skill merge-pr]] · [[Gate e CI do repo]]

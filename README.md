@@ -163,7 +163,7 @@ Os testes de `pr_facts.py` e `kody_progress.py` não chamam a rede: usam respost
 
 ## Second Brain do repo
 
-Achados de auditoria, to-dos e o histórico de merges deste repo ficam no vault Obsidian em `vault/`, declarado no `.obsidian-vault.toml` (vault `second_brain_quality_guard`, achados com prefixo `QG-`). As notas são gravadas pelo MCP `vault` do plugin obsidian-full-sb (repositório privado do mantenedor), que valida cada gravação; não edite as notas direto no disco. Quem não usa esse plugin pode ignorar `vault/` e o `.obsidian-vault.toml`: nada do template depende deles. Numa máquina nova com o plugin, o preflight (skill `obsidian-full-sb:vault-setup`) confere a liberação em `trusted_vaults`, o registro do vault no Obsidian e o plugin MCP Server, cujo código e porta não são versionados.
+Achados de auditoria, to-dos e o histórico de merges deste repo ficam em `vault/`, declarado no `.obsidian-vault.toml` (vault `second_brain_quality_guard`, achados com prefixo `QG-`). O MCP local `vault`, servido por `bin/vault-router`, lê e grava diretamente nessa pasta e valida cada gravação; use-o para editar as notas. O leitor humano é `bin/vault-viewer`. Quem não usa o plugin `obsidian-full-sb` pode ignorar `vault/` e o `.obsidian-vault.toml`: nada do template depende deles.
 
 ## Próximos passos
 
