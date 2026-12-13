@@ -1,7 +1,7 @@
 ---
 type: moc
 created: 2026-12-08
-updated: 2026-12-11
+updated: 2026-12-13
 status: evergreen
 project: "quality-guard"
 historico_desde: "2026-12-08"
@@ -20,6 +20,9 @@ Linha do tempo das PRs mergeadas em `main` desde 2026-12-08, uma linha por PR, m
 
 | Data | PR | Tipo | Título | Áreas |
 | :--- | :--- | :--- | :--- | :--- |
+| [[10-Daily/2026-12-13\|2026-12-13]] | [#5](https://github.com/rennanbastosc-source/quality-guard/pull/5) | chore | ativa o trail no modo team | tests, skills |
+| [[10-Daily/2026-12-11\|2026-12-11]] | [#11](https://github.com/rennanbastosc-source/quality-guard/pull/11) | chore | versiona snapshots limpos das Kody Rules | vault, raiz |
+| [[10-Daily/2026-12-11\|2026-12-11]] | [#12](https://github.com/rennanbastosc-source/quality-guard/pull/12) | docs | indexa o repo por módulo e sobe o vault acumulado | vault, raiz |
 | [[10-Daily/2026-12-11\|2026-12-11]] | [#10](https://github.com/rennanbastosc-source/quality-guard/pull/10) | feat | monitor do Kody só na statusline, com estimativa por tamanho do diff | skills, tests, raiz |
 | [[10-Daily/2026-12-10\|2026-12-10]] | [#9](https://github.com/rennanbastosc-source/quality-guard/pull/9) | feat | script liga as skills do plugin ao Antigravity (QGT-006) | scripts, vault, tests, raiz |
 | [[10-Daily/2026-12-10\|2026-12-10]] | [#8](https://github.com/rennanbastosc-source/quality-guard/pull/8) | feat | gate do repo cobre os scripts Python do plugin (QGT-005) | ci, scripts, vault, tests, raiz |
