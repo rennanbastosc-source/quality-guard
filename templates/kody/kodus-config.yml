@@ -3,19 +3,19 @@
 # Chave omitida mantém o valor do painel. Referência:
 # https://raw.githubusercontent.com/kodustech/kodus-ai/main/default-kodus-config.yml
 #
-# O Kody é BYOK: cada revisão é uma chamada paga ao LLM. Por isso ele não revisa a cada push:
-# a revisão é só pré-merge, pedida com `@kody start-review` (a skill merge-pr faz isso) depois
-# do CI verde. O primeiro pedido revisa a PR inteira; os seguintes, só os commits desde a última
-# revisão (as correções das threads). Nunca use `@kody review --force`: revisa tudo de novo.
+# O Kody é BYOK: cada revisão é uma chamada paga ao LLM. O dono aceitou esse custo para
+# revisar automaticamente toda PR a cada push. Após correções, cada push também revisa os
+# commits novos. `@kody start-review` continua disponível para pedir outra revisão se a
+# automática não começar ou for pulada. Nunca use `@kody review --force`: revisa tudo de novo.
 version: 2.0
 
-# Desliga a revisão disparada por push. Os comandos `@kody start-review`/`@kody review`
-# ignoram esta chave e continuam funcionando.
-automatedReviewActive: false
+# O arquivo da raiz prevalece sobre o painel quando
+# kodusConfigFileOverridesWebPreferences está ligado no repo.
+automatedReviewActive: true
 
-# Se a revisão automática for religada no painel, ela ainda fica restrita ao primeiro push.
+# Inicia uma revisão automática a cada push na PR.
 reviewCadence:
-  type: 'manual' # automatic | auto_pause | manual
+  type: 'automatic' # automatic | auto_pause | manual
 
 # O Kody escreve só em comentários: sem resumo na descrição da PR. Com o resumo ligado ele
 # reescreve o corpo (behaviourForExistingDescription 'replace' é o padrão) e o agente precisa

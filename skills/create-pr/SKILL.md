@@ -43,7 +43,7 @@ O texto abaixo descreve o sales-agent. No **agentshop-cowork-discord** (bot do D
 | 2. Checagens | `./scripts/quality.sh` (ruff CC ≤ 15 + pytest). Não existem `check-production-checkout.sh`, `test-infra.sh`, migration Drizzle nem contrato API ↔ dashboard: pule essas subseções. |
 | Mudança no SQLite | `storage.py` cria as tabelas com `create table if not exists`: coluna nova em tabela existente não aparece no banco do volume do Railway. Exija migração explícita (`alter table`) e teste com banco antigo. |
 | Anti-drift | Notas em `40-Projects/agentshop-cowork-discord/docs/` do vault deste repo, lidas pelo MCP local `vault` do plugin obsidian-full-sb. |
-| Kody | Instalado, sob demanda (`kodus-config.yml`), como no sales-agent; escreve só em comentários (sem resumo no corpo da PR). |
+| Kody | Revisão automática a cada push, configurada pelo `kodus-config.yml` da raiz (o arquivo prevalece sobre o painel); BYOK por chamada, custo aceito pelo dono; escreve só em comentários, sem resumo no corpo da PR. |
 | Dependências e deploy | Merge não faz deploy. Se a PR toca `assistente/`, diga no corpo que o deploy é o `Atualizar bot.command` depois do merge, e se precisa de variável nova no Railway. |
 | Gate no corpo | "`./scripts/quality.sh`: verde (N testes)". |
 

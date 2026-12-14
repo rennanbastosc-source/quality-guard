@@ -234,7 +234,7 @@ def test_narrate_conta_as_fases_e_o_ritmo(kp, monitor, runs, monkeypatch):
                                 {"runs": runs}),
                           "--repo", REPO, "--since", "2026-12-10T05:53:30Z", "--narrate", "--heartbeat", "0")
     assert code == 0
-    assert lines[0] == "[Kody #7] Pedido feito; esperando o Kody pegar a revisão."
+    assert lines[0] == "[Kody #7] Esperando o Kody iniciar a revisão."
     assert lines[1].startswith("[Kody #7] Começou a revisão. 3 arquivos, 40 linhas (incremental). Preparando o contexto."
                                " Faltam ~8 min · costuma levar 9 min, até 11 min.")
     assert re.fullmatch(r"\[Kody #7\] Preparação levou \d+s\. O agente está lendo o código; é a parte longa\. "
@@ -372,8 +372,8 @@ def test_narrate_da_sinal_de_vida_antes_da_primeira_execucao(monitor, runs):
     code, lines = monitor(Kodus(old, old, old, {"runs": runs}),
                           "--repo", REPO, "--since", "2026-12-10T05:53:30Z", "--narrate", "--heartbeat", "0")
     assert code == 0
-    assert lines[0] == "[Kody #7] Pedido feito; esperando o Kody pegar a revisão."
-    assert re.fullmatch(r"\[Kody #7\] \d+m?\d*s · Pedido feito; esperando o Kody pegar a revisão\.", lines[1])
+    assert lines[0] == "[Kody #7] Esperando o Kody iniciar a revisão."
+    assert re.fullmatch(r"\[Kody #7\] \d+m?\d*s · Esperando o Kody iniciar a revisão\.", lines[1])
     assert lines[-1].startswith("[Kody #7] ✅ concluído")
 
 
@@ -487,7 +487,7 @@ def test_narrator_frases_por_fase(kp):
     t0 = kp.parse_iso("2026-12-10T05:00:00Z")
     at = lambda s: t0 + kp.timedelta(seconds=s)           # noqa: E731
     n = kp.Narrator({"files": 1, "lines": 7, "kind": "inicial"})
-    assert n.note() == "Pedido feito; esperando o Kody pegar a revisão."
+    assert n.note() == "Esperando o Kody iniciar a revisão."
     n.advance("prep", t0, at(3))
     assert n.note() == "Começou a revisão. 1 arquivo, 7 linhas (inicial). Preparando o contexto."
     n.advance(None, t0, at(10))                             # entre estágios: fica na fase
@@ -504,7 +504,7 @@ def test_narrator_frases_por_fase(kp):
     direct.advance("analysis", t0, at(5))
     direct.advance("publishing", t0, at(65))
     assert direct.note() == "Análise levou 1m00s. Publicando os comentários."
-    assert kp.Narrator(None).note() == "Pedido feito; esperando o Kody pegar a revisão."
+    assert kp.Narrator(None).note() == "Esperando o Kody iniciar a revisão."
     sem_tamanho = kp.Narrator(None)
     sem_tamanho.advance("prep", t0, at(1))
     assert sem_tamanho.note() == "Começou a revisão. Preparando o contexto."

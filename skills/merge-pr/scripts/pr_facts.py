@@ -108,8 +108,8 @@ def main():
     comments = [c for page in pages for c in page]
     summaries = [{"created_at": c["created_at"], "head": c["body"].strip().splitlines()[0][:100]}
                  for c in comments if a.kody_login in c["user"]["login"]]
-    # Pedidos de revisão (@kody start-review / @kody review). Com a revisão automática desligada
-    # (kodus-config.yml), o Kody só roda quando alguém pede; cada pedido é uma chamada paga (BYOK).
+    # Pedidos manuais (@kody start-review / @kody review), usados como fallback quando a revisão
+    # automática do head não começa ou é pulada. Cada revisão é uma chamada paga (BYOK).
     # head_committed_at muda a cada push, inclusive no rebase: pedido depois dele já cobre o head.
     head_committed_at = gh_json("api", f"repos/{repo}/commits/{sha}")["commit"]["committer"]["date"]
     requests = [{"created_at": c["created_at"], "user": c["user"]["login"],
