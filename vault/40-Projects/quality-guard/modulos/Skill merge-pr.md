@@ -35,7 +35,7 @@ Mergeia uma PR depois de um pipeline de conferências feitas contra o **head atu
 | `skills/merge-pr/SKILL.md:110` | 2.4 Kody: esperar a revisão automática a cada push, em paralelo com o CI, acompanhar com o [[Monitor do Kody]], usar `@kody start-review` só como fallback e tratar as threads; rodada de correção em um push |
 | `skills/merge-pr/SKILL.md:212` | 2.5 conteúdo e deploy: migration antes do merge, `deploy-worker`, anti-drift com `drift_check.py commits` e `index --base origin/<base>` numa worktree no head |
 | `skills/merge-pr/SKILL.md:236` | `new_uncovered` lista arquivo sem nota e bloqueia o merge até a correção na branch da PR |
-| `skills/merge-pr/SKILL.md:259` | 4, merge com `gh pr merge --merge --match-head-commit`; `:269` 5, pós-merge; `:293` histórico de merges no vault |
+| `skills/merge-pr/SKILL.md:263` | 4, merge com `gh pr merge --merge --match-head-commit`; `:273` 5, pós-merge; `:297` histórico de merges no vault |
 | `skills/merge-pr/scripts/pr_facts.py:43` | `main`: coleta só lendo e imprime JSON (`pr`, `default_branch`, `base_check`, `checks`, `kody`, `touches`) |
 | `pr_facts.py:62` | `behind` pela API `compare` do GitHub (sem checkout local) |
 | `pr_facts.py:87` | threads de revisão por GraphQL, com severidade tirada do badge (`SEVERITY_RE`) e `on_head` |
