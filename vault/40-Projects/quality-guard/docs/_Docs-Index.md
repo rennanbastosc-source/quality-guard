@@ -1,10 +1,10 @@
 ---
 type: moc
 created: 2026-12-08
-updated: 2026-12-11
+updated: 2026-12-13
 status: evergreen
 project: "quality-guard"
-indexed_against: "256ad24"
+indexed_against: "6d1bfdf"
 tags:
   - moc
   - quality-guard
@@ -26,6 +26,7 @@ A documentação do repo mora no vault, uma nota por módulo em `40-Projects/qua
 - [[40-Projects/quality-guard/modulos/Templates Python Go Ruby Kody e pre-push|Templates Python, Go, Ruby, Kody e pre-push]]: modelos das outras stacks, `kodus-config.yml` e o hook `pre-push`.
 - [[40-Projects/quality-guard/modulos/Gate e CI do repo|Gate e CI do repo]]: `scripts/quality.sh` e o CI do próprio repo.
 - [[40-Projects/quality-guard/modulos/Plugin e instalacao|Plugin e instalação]]: manifesto do plugin, README e instalação no Antigravity.
+- [[40-Projects/quality-guard/modulos/Trail no modo team|Trail no modo team]]: `.trail/hook.cjs`, o `SessionStart` que entrega os learnings versionados com ou sem o trail instalado.
 
 ## Fora dos módulos
 

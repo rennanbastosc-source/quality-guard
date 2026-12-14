@@ -20,6 +20,11 @@ Linha do tempo das PRs mergeadas em `main` desde 2026-12-08, uma linha por PR, m
 
 | Data | PR | Tipo | Título | Áreas |
 | :--- | :--- | :--- | :--- | :--- |
+| [[10-Daily/2026-12-14\|2026-12-14]] | [#18](https://github.com/rennanbastosc-source/quality-guard/pull/18) | fix | create-pr e merge-pr bloqueiam arquivo novo sem nota (index --base) | skills, vault |
+| [[10-Daily/2026-12-13\|2026-12-13]] | [#17](https://github.com/rennanbastosc-source/quality-guard/pull/17) | chore | Kody revisa toda PR automaticamente, com config padronizada | vault, tests, raiz |
+| [[10-Daily/2026-12-13\|2026-12-13]] | [#16](https://github.com/rennanbastosc-source/quality-guard/pull/16) | chore | vault local-first, sem o app Obsidian | vault, raiz |
+| [[10-Daily/2026-12-13\|2026-12-13]] | [#14](https://github.com/rennanbastosc-source/quality-guard/pull/14) | docs | registra merges das PRs 5, 11 e 12 | vault |
+| [[10-Daily/2026-12-13\|2026-12-13]] | [#15](https://github.com/rennanbastosc-source/quality-guard/pull/15) | fix | isenta a configuração do vault do lembrete | skills, vault, tests |
 | [[10-Daily/2026-12-13\|2026-12-13]] | [#5](https://github.com/rennanbastosc-source/quality-guard/pull/5) | chore | ativa o trail no modo team | tests, skills |
 | [[10-Daily/2026-12-11\|2026-12-11]] | [#11](https://github.com/rennanbastosc-source/quality-guard/pull/11) | chore | versiona snapshots limpos das Kody Rules | vault, raiz |
 | [[10-Daily/2026-12-11\|2026-12-11]] | [#12](https://github.com/rennanbastosc-source/quality-guard/pull/12) | docs | indexa o repo por módulo e sobe o vault acumulado | vault, raiz |
