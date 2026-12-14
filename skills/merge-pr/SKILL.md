@@ -228,6 +228,7 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
         index_status=$?
       fi
       git worktree remove --force "$W"
+      echo "commits_status=$commits_status index_status=$index_status"
       test "$commits_status" -eq 0 && test "$index_status" -eq 0
     }
   ```

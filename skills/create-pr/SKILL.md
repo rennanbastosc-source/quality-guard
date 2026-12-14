@@ -179,18 +179,15 @@ Leia a saída assim (o gate falha fechado):
   até as notas serem corrigidas.
 - `index`: linha `modo …` sem nenhuma `arquivo novo sem nota: <caminho>` → ok; cada
   linha `arquivo novo sem nota:` é um item de `new_uncovered` e **bloqueia a PR**.
+  Cubra o arquivo em `covers` de uma nota de módulo existente ou nova (skills
+  `obsidian-full-sb:vault-indexacao` ou `vault-docs`), confira a prévia de
+  `transport --to "$PWD" --note "<nota>"`, aplique a cópia com `--apply` e rode as
+  duas conferências de novo. Se o arquivo não precisa de nota, inclua-o em
+  `ignore_index_paths` no `.obsidian-vault.toml` desta branch e rode `index` de novo.
 - Qualquer outra saída (status diferente de 0 sem essas linhas, `timeout` com código
   124, stderr, saída vazia, `drift_check.py` antigo que não conhece `--base`) quer
   dizer que **a conferência não rodou**: não abra a PR como se estivesse limpa e não
-  tente "corrigir" notas às cegas. Pare e diga ao usuário qual comando falhou e
-  com que saída. Cubra o arquivo em
-`covers` de uma nota de
-módulo existente ou nova (skills `obsidian-full-sb:vault-indexacao` ou
-`vault-docs`), confira a prévia de `transport --to "$PWD" --note "<nota>"`,
-aplique a cópia com `--apply` e rode as duas conferências de novo. Se o arquivo
-não precisa de nota, inclua-o em
-`ignore_index_paths` no `.obsidian-vault.toml` desta branch e rode `index` de
-novo.
+  mexa em notas. Pare e diga ao usuário qual comando falhou, com o status e a saída.
 
 Sem essa checagem, a nota seria criada depois do merge no checkout principal e
 arrastada pela PR seguinte. Na versão do plugin `obsidian-full-sb` com esse gate,
