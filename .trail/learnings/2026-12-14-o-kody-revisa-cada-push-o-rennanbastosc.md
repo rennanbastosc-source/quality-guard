@@ -9,6 +9,7 @@ status: active
 replaces: l-ebdeef2e
 src: agent
 touches:
+  - kodus-config.yml
   - README.md
   - skills/create-pr/SKILL.md
   - skills/merge-pr/SKILL.md
@@ -18,6 +19,9 @@ touches:
   - skills/merge-pr/scripts/pr_facts.py
   - templates/kody/kodus-config.yml
   - tests/python/test_kody_progress.py
+  - vault/40-Projects/quality-guard/modulos/Skill merge-pr.md
+  - vault/40-Projects/quality-guard/modulos/Monitor do Kody.md
+  - vault/40-Projects/quality-guard/modulos/Templates Python Go Ruby Kody e pre-push.md
 ---
 
 ## Decided

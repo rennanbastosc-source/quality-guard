@@ -134,7 +134,9 @@ pulada, por exemplo numa PR que já estava aberta antes da configuração.
    - Check `pending` no head ou execução automática já encontrada pelo monitor → *espera*.
      Não peça outra revisão; cada revisão é uma chamada paga.
    - Check ausente logo depois do push → espere o Kodus iniciar a revisão automática. Acompanhe
-     pelo check e pelo monitor abaixo, iniciado com o horário do commit do head.
+     pelo check e pelo monitor abaixo, iniciado com o horário do push (o mesmo `--since` do item
+     "Acompanhe com o monitor"): o horário do commit pode ser anterior ao push e fazer o monitor
+     pegar a execução de um head antigo.
    - Check `skipped`/`neutral`, ou sem execução automática para esse head depois de confirmar
      que ela não começou (por exemplo, PR antiga sem push após a configuração) → se o pedido de
      merge autorizou o comentário, peça uma revisão manual uma vez:
