@@ -11,6 +11,7 @@ covers:
   - "templates/go/**"
   - "templates/ruby/**"
   - "templates/kody/**"
+  - "kodus-config.yml"
   - "templates/hooks/**"
   - "tests/pre-push.test.mjs"
 tags:
@@ -34,6 +35,7 @@ Os modelos de configuração que os projetos das outras stacks copiam para ter c
 | `templates/go/golangci.yml` | `golangci-lint` v2 com `gocyclo` e `cyclop` |
 | `templates/ruby/rubocop.yml` | `Metrics/CyclomaticComplexity` máx. 15 |
 | `templates/kody/kodus-config.yml` | Fonte única da configuração igual nos quatro repos: `automatedReviewActive: true`, `reviewCadence: automatic`, `summary.generatePRSummary: false`; o `kodus-config.yml` da raiz prevalece sobre o painel quando "Prefer kodus-config.yml settings" está ligado e é lido da raiz da `main` |
+| `kodus-config.yml` | cópia byte a byte do template na raiz deste repo, como em todos os outros |
 | `templates/kody/rules-backups/` | snapshots limpos das Kody Rules (`AAAA-MM-DD-N-<rótulo>.json`, formato `{snapshot, taken_at, rules}`): rules globais com título, status, severidade, escopo, path e texto; rules de repo só com título, status e severidade. Sem UUIDs, teamId, IDs de repo nem exemplos (o repo é público). O `README.md` da pasta traz a restauração por `kodus rules create --repo-id global` e o teste de restauração de 2026-12-11 |
 | `templates/hooks/pre-push` | recusa push para `refs/heads/main` ou `master` (instalação: `git config core.hooksPath .githooks`; escape: `--no-verify`) |
 | `tests/pre-push.test.mjs` | testes do hook `pre-push` |
