@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "create-pr"
-verified_against: "1f66176"
+verified_against: "dc771a6"
 covers:
   - "skills/create-pr/**"
 tags:
@@ -46,7 +46,7 @@ Onde estou → commit → rebase → checagens (falhou: corrige ou para) → con
 - Não abrir PR vermelho "para o CI ver", não afrouxar asserção nem baixar threshold.
 - O texto descreve o sales-agent; outro repo se traduz pela tabela "Projetos". Repo novo atendido entra ali e na mesma tabela da [[Skill merge-pr]] e da [[Skill quality-guard]].
 - O anti-drift consulta as notas do repo pelo MCP local `vault` do plugin obsidian-full-sb, sem depender de porta do Obsidian.
-- `index --base origin/<base>` roda na worktree da branch e bloqueia a PR se `new_uncovered` listar arquivos novos sem nota; inclua-os em `covers` ou em `ignore_index_paths`.
+- `commits` e `index --base` usam a mesma base da PR, com `timeout 300`. `index` bloqueia a PR se `new_uncovered` listar arquivos novos sem nota; inclua-os em `covers` ou em `ignore_index_paths`. O gate falha fechado: saída não reconhecida (erro, 124, vazio, `drift_check.py` sem `--base`) é conferência que não rodou e vai para o usuário, sem rodada de correção.
 
 ## Relacionados
 - [[Skill quality-guard]] · [[Skill merge-pr]] · [[Gate e CI do repo]]

@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "merge-pr"
-verified_against: "1f66176"
+verified_against: "dc771a6"
 covers:
   - "skills/merge-pr/SKILL.md"
   - "skills/merge-pr/evals/**"
@@ -54,7 +54,7 @@ Fatos → 2.1 a 2.2 → espera a revisão automática no head em paralelo com CI
 - Check verde do Kody não é "sem problemas": as threads em aberto bloqueiam até o usuário decidir.
 - O repo não tem branch protection: o GitHub mostra `CLEAN` com a branch atrás.
 - `pr_facts.py` só lê; o único efeito é o `git fetch`.
-- A conferência do vault roda no tree de `head_sha`: `commits` verifica notas existentes e `index --base origin/<base>` bloqueia arquivo novo sem nota.
+- A conferência do vault roda no tree de `head_sha`: `commits` verifica notas existentes e `index --base origin/<base>` bloqueia arquivo novo sem nota, as duas com `timeout 300`. Saída não reconhecida é conferência que não rodou: bloqueia o merge e vai para o usuário, sem rodada de correção.
 - Scripts chamados por `<base da skill>/scripts/`, nunca por caminho fixo (learning do trail "As skills do plugin chamam seus scripts por marcador de caminho").
 
 ## Relacionados
