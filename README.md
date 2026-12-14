@@ -37,7 +37,8 @@ templates/
     ci-workflow-snippet.yml                   Job CI com Ruff + pytest + diff-cover
   go/golangci.yml                             gocyclo/cyclop <= 15
   ruby/rubocop.yml                            Metrics/CyclomaticComplexity <= 15
-  kody/kodus-config.yml                       Kody (Kodus) só pré-merge e só em comentários
+  kody/kodus-config.yml                       Kody (Kodus) automático a cada push; só comentários
+kodus-config.yml                              Cópia do template para configurar o Kodus neste repo
 tests/                                        Testes do check-diff-coverage, das regras ESLint e do hook pre-push
 tests/python/                                 Testes dos scripts Python do plugin, com respostas gravadas do gh e do kodus
 scripts/install-antigravity.sh                Liga as skills do plugin ao Antigravity (links para este clone)
@@ -129,27 +130,27 @@ jobs:
 
 O check aparece como `<job do caller> / Quality` (no exemplo, `quality / Quality`); use esse nome nos required checks do ruleset.
 
-### 6. Review do Kody (Kodus) só pré-merge
+### 6. Revisão automática do Kody (Kodus)
 
-O Kody é BYOK (cada revisão é uma chamada paga ao LLM e leva de 5 a 30 min), então ele não revisa a cada push nem no pre-push: a revisão acontece uma vez, na nuvem e dentro da PR, quando ela vai ser mergeada.
+O Kody revisa automaticamente toda PR a cada push, inclusive os pushes com correções de threads. Cada revisão é uma chamada BYOK paga ao LLM; o dono aceitou esse custo para ter revisão automática. O check aparece na PR como **Kody Code Review**. `@kody start-review` continua disponível para pedir uma revisão quando a automática não começar (por exemplo, numa PR aberta antes da configuração) ou quando o check for pulado.
 
 ```sh
 cp "$QG/templates/kody/kodus-config.yml" kodus-config.yml
 ```
 
-1. Ligue **Prefer kodus-config.yml settings** no repositório (sem isso o arquivo é ignorado em silêncio e o Kody revisa, e cobra, a cada push). Pelo painel ou pela CLI (`npm i -g @kodus/cli`, `kodus auth login`):
+1. O `kodus-config.yml` da raiz deste repo é uma cópia byte a byte do template acima. Nos outros repos, copie o template para a raiz. O arquivo só prevalece sobre as preferências do painel quando **Prefer kodus-config.yml settings** está ligado no Kodus. Configure isso pelo painel ou pela CLI (`npm i -g @kodus/cli`, `kodus auth login`):
    ```sh
    kodus config remote set <owner>/<repo> kodusConfigFileOverridesWebPreferences true
-   kodus config remote show <owner>/<repo>   # automatedReviewActive = false  from kodus-config.yml
+   kodus config remote show <owner>/<repo>   # automatedReviewActive = true  from kodus-config.yml
    ```
-   O arquivo é lido da raiz da `main`, então só vale depois de mergeado. Repositório renomeado continua no Kodus com o nome antigo (`kodus config remote list`).
-2. Peça a revisão com `@kody start-review` na PR, depois do CI verde (a skill `merge-pr` faz isso). Os pedidos seguintes revisam só os commits novos.
+   O arquivo é lido da raiz da `main`, então a configuração do repo vale depois de mergeada. Repositório renomeado continua no Kodus com o nome antigo (`kodus config remote list`).
+2. Depois de cada push, espere o check **Kody Code Review** no head da PR. A skill `merge-pr` acompanha a revisão automática com `kody_progress.py`; ela só comenta `@kody start-review` se a revisão automática não iniciar ou o check for pulado. Depois de uma correção, a revisão automática cobre os commits novos.
 3. O Kody escreve **só em comentários**: `summary.generatePRSummary: false` impede que ele reescreva a descrição da PR com o resumo dele (o padrão `replace` apaga o texto do autor).
-4. Não instale o `kodus hook install`: ele grava em `.git/hooks/pre-push` e ignora `core.hooksPath`, então nem rodaria num repo com o hook deste template, e revisaria a cada push.
+4. Não instale o `kodus hook install`: ele grava em `.git/hooks/pre-push` e ignora `core.hooksPath`, então não funciona com o hook deste template. A revisão automática acontece na PR pelo Kodus.
 
 As Kody Rules (o plano free aceita 10 ativas) e os snapshots delas ficam em [`templates/kody/rules-backups/`](templates/kody/rules-backups/README.md).
 
-Para conferir: cada push passa a gerar uma execução `skipped` com "Automated Review is disabled" no histórico (`kodus pr reviews <N> --repo-id <id do repo no GitHub>`).
+Para conferir: depois do push, procure o check **Kody Code Review** no head da PR (`gh pr checks <N>`) ou a execução no histórico (`kodus pr reviews <N> --repo-id <id do repo no GitHub>`). Se o check não começar ou ficar `skipped`, peça uma revisão com `@kody start-review`.
 
 ## Testes do próprio template
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Acompanha uma revisão do Kody em andamento e mostra o progresso na statusline.
 
-Uso (em segundo plano, logo depois do `@kody start-review`):
+Uso (em segundo plano, após o push que dispara a revisão automática ou após um pedido manual):
     python3 <plugin quality-guard>/skills/merge-pr/scripts/kody_progress.py <N> [--since ISO] [--repo owner/repo]
         [--interval 20] [--timeout 3600] [--narrate] [--heartbeat 300]
 
@@ -319,7 +319,7 @@ class Narrator:
 
     def note(self) -> str:
         if self.phase is None:
-            return "Pedido feito; esperando o Kody pegar a revisão."
+            return "Esperando o Kody iniciar a revisão."
         if self.phase == PHASE_PREP:
             what = f" {size_text(self.size)} ({self.size['kind']})." if self.size else ""
             return f"Começou a revisão.{what} Preparando o contexto."

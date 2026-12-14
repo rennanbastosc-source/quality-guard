@@ -1,11 +1,11 @@
 ---
 type: project
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "monitor-kody"
-verified_against: "256ad24"
+verified_against: "aa16785"
 covers:
   - "skills/merge-pr/scripts/kody_progress.py"
   - "tests/python/test_kody_progress.py"
@@ -20,7 +20,7 @@ tags:
 # Monitor do Kody
 
 ## Objetivo
-Acompanha uma revisão do Kody em andamento, depois do `@kody start-review` da [[Skill merge-pr]], e mostra o progresso **só na statusline** do Claude Code, para não acordar o agente no meio de outro trabalho. A sessão recebe uma linha só, a do fim (ou o erro). Estima o tempo pela faixa de tamanho do diff que o Kody vai revisar.
+Acompanha uma revisão automática do Kody iniciada por um push na PR, ou uma revisão manual pedida como fallback com `@kody start-review`, e mostra o progresso **só na statusline** do Claude Code, para não acordar o agente no meio de outro trabalho. A sessão recebe uma linha só, a do fim (ou o erro). Estima o tempo pela faixa de tamanho do diff que o Kody vai revisar.
 
 ## Arquitetura e ponteiros
 
@@ -43,7 +43,7 @@ Acompanha uma revisão do Kody em andamento, depois do `@kody start-review` da [
 | `tests/python/test_kody_progress.py` | testes com a saída real do `kodus pr reviews 7 --json` gravada em `tests/python/fixtures/kodus_pr7.json` |
 
 ## Fluxos
-Pedido do Kody → `kody_progress.py <N> --since <horário>` em segundo plano → mede o diff e escolhe a estimativa → a cada 20 s consulta o `kodus`, grava o estado (a statusline lê) → execução terminou: grava o histórico, imprime `[Kody #N] ✅ concluído em … · commit … · …` e sai. Códigos de saída: 0 concluída, 2 pulada, 1 erro do Kody, 3 timeout (1 h), 4 CLI indisponível.
+Push na PR (ou pedido manual de fallback) → `kody_progress.py <N> --since <horário do push ou pedido>` em segundo plano → mede o diff e escolhe a estimativa → a cada 20 s consulta o `kodus`, grava o estado (a statusline lê) → execução terminou: grava o histórico, imprime `[Kody #N] ✅ concluído em … · commit … · …` e sai. Códigos de saída: 0 concluída, 2 pulada, 1 erro do Kody, 3 timeout (1 h), 4 CLI indisponível.
 
 ## Invariantes e cuidados
 - Silencioso durante a revisão: qualquer `print` a mais acorda o agente. Saída de erro numa linha só. `--narrate` é para cliente sem statusline (Antigravity).

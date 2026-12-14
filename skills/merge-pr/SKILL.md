@@ -2,9 +2,9 @@
 name: merge-pr
 description: >-
   Mergeia uma PR no GitHub depois de um pipeline de conferências: estado e branch de destino
-  certos, base atualizada (rebase necessário?), CI verde no head, revisão do Kody (kody-ai,
-  a camada de review LLM, paga por chamada e que só roda quando esta skill pede com
-  `@kody start-review`) concluída no head e sem comentário em aberto, rodada de correção das
+  certos, base atualizada (rebase necessário?), CI verde no head, revisão automática do Kody
+  (kody-ai, a camada de review LLM, paga por chamada) concluída no head e sem comentário em
+  aberto, rodada de correção das
   threads com revisão incremental só do que foi corrigido, migration e efeitos de
   deploy, notas do vault; depois faz o merge travado no head conferido e a higienização
   pós-merge. Use sempre que o usuário pedir "mergeia", "faz o merge da #N", "pode mergear?",
@@ -26,9 +26,10 @@ isso a skill confere tudo **contra o head atual da PR** antes, e o merge trava n
   da branch dela (`AGENTS.md` §0, exceção permanente).
 - Pergunta ("pode mergear?", "tá pronta?") **não** autoriza: rode as conferências, mostre o
   resultado e pare antes do passo 6.
-- O pedido de merge também autoriza **pedir a revisão do Kody** com `@kody start-review`
-  (comentário na PR), seguindo as regras da seção 2.4 (decisão do operador em 2026-12-08).
-  Pergunta ("pode mergear?") não autoriza: diga que a revisão falta e ofereça pedir.
+- O pedido de merge também autoriza **esperar a revisão automática do Kody** e, se ela não
+  começar ou for pulada, pedir uma revisão manual com `@kody start-review` (comentário na PR),
+  seguindo as regras da seção 2.4. Pergunta ("pode mergear?") não autoriza comentário: diga que
+  a revisão falta e ofereça pedir se a automática não iniciar.
 - Exigem autorização específica, à parte: atualizar a branch (rebase + `push --force-with-lease`
   ou `gh pr update-branch`), commitar ou dar push de correção, aplicar migration em produção,
   qualquer outro comentário na PR, `@kody review --force`, resolver thread do Kody, `--admin`,
@@ -55,7 +56,7 @@ depois de qualquer push o head muda e tudo o que foi conferido antes deixa de va
 | | sales-agent | agentshop-cowork-discord |
 | :--- | :--- | :--- |
 | CI no head | `ci.yml` e afins | job `Quality` (`.github/workflows/quality.yml`) |
-| Kody (2.4) | sim, sob demanda (`kodus-config.yml`) | sim, sob demanda (`kodus-config.yml` igual ao do sales-agent): siga a 2.4 como está |
+| Kody (2.4) | sim, automático a cada push (`kodus-config.yml` da raiz prevalece sobre o painel) | sim, automático a cada push, com o mesmo `kodus-config.yml`: siga a 2.4 |
 | Migration / deploy | migration antes do merge; `deploy-worker` dispara no merge | sem migration versionada; merge **não** faz deploy (o bot sobe pelo `Atualizar bot.command`, com autorização) |
 | Vault | `vault/` do sales-agent, pelo MCP local `vault` do plugin obsidian-full-sb | `vault/` do agentshop-cowork-discord, pelo MCP local `vault` do plugin obsidian-full-sb |
 | Histórico | `obsidian-full-sb:vault-historico` com `--repo ~/Documents/sales-agent` | `obsidian-full-sb:vault-historico` com `--repo ~/Documents/github/agentshop-cowork-discord` |
@@ -108,57 +109,69 @@ protection (GitHub Free), então o GitHub mostra `CLEAN` mesmo com a branch atr�
 
 ### 2.4 Kody (review LLM, pago por chamada)
 
-O Kody é BYOK: cada revisão é uma chamada paga ao LLM e leva de 5 a 35 min. O
-`kodus-config.yml` da raiz do repo desliga a revisão disparada por push
-(`automatedReviewActive: false`): **o Kody só roda quando esta skill pede**. Ele guarda o último
-commit revisado, então o primeiro `@kody start-review` revisa a PR inteira e os seguintes revisam
-só os commits novos, que são as correções das threads. A economia depende de pedir
-**uma revisão por rodada**; o tempo, de rodar o Kody **em paralelo com o CI**.
+O Kody é BYOK: cada revisão é uma chamada paga ao LLM e leva de 5 a 35 min. O dono aceitou esse
+custo para que o Kodus revise automaticamente toda PR a cada push. O `kodus-config.yml` da raiz
+define `automatedReviewActive: true` e `reviewCadence.type: automatic`; quando
+`kodusConfigFileOverridesWebPreferences` está ligado no Kodus, o arquivo prevalece sobre o
+painel. Cada push após uma correção também inicia uma revisão dos commits novos. A skill espera a
+revisão automática no head; `@kody start-review` é fallback se a revisão não começar ou for
+pulada, por exemplo numa PR que já estava aberta antes da configuração.
 
-1. **Peça logo depois de 2.1 e 2.2 passarem** (destino certo, base atualizada), **sem esperar o
-   CI**: o Kody não espera nem usa o resultado do CI (o estágio "Reading CI Results" só lê o
-   estado do momento) e leva de 5 a 35 min, então esperar o CI antes só soma os dois tempos
-   (decisão do operador em 2026-12-10: tempo vale mais que uma revisão incremental extra). O
-   CI (2.3) e o Kody (2.4) correm juntos; o merge exige os dois no mesmo head.
+1. **Espere a revisão automática depois de 2.1 e 2.2 passarem** (destino certo, base atualizada),
+   em paralelo com o CI. O check `Kody Code Review` e o monitor confirmam o andamento; não peça
+   revisão manual só porque o check ainda não apareceu. O Kody não espera nem usa o resultado do
+   CI (o estágio "Reading CI Results" só lê o estado do momento). O merge exige CI e Kody no
+   mesmo head.
    - **Rebase antes, sempre:** base atrás (2.2) se resolve antes do pedido. Rebase depois da
      revisão muda o head inteiro e pode fazer o Kody revisar a PR toda de novo.
    - **CI falhou durante a revisão:** corrija na branch e, na mesma rodada, junte as threads
-     que o Kody abrir. A revisão seguinte é incremental e cobre só esse commit: custa o tamanho
-     da correção.
-2. **Precisa pedir?** Use `kody.needs_request` dos fatos:
+     que o Kody abrir. O push da correção inicia outra revisão automática incremental, cobrindo
+     os commits novos.
+2. **A revisão automática começou?** Use `kody.needs_request` e os fatos do check como sinais,
+   mas não peça manualmente só porque `needs_request` é `true`: logo após um push pode ainda não
+   haver check ou execução publicada.
    - `false` com `kody.check.state == success` no head → revisão concluída, vá ao item 3.
-   - `false` com check `pending` ou pedido depois do head (`review_requests[].after_head`) →
-     *espera*: já há revisão a caminho. Não peça de novo; cada pedido repetido é outra chamada.
-   - `true` → peça, uma vez:
+   - Check `pending` no head ou execução automática já encontrada pelo monitor → *espera*.
+     Não peça outra revisão; cada revisão é uma chamada paga.
+   - Check ausente logo depois do push → espere o Kodus iniciar a revisão automática. Acompanhe
+     pelo check e pelo monitor abaixo, iniciado com o horário do push (o mesmo `--since` do item
+     "Acompanhe com o monitor"): o horário do commit pode ser anterior ao push e fazer o monitor
+     pegar a execução de um head antigo.
+   - Check `skipped`/`neutral`, ou sem execução automática para esse head depois de confirmar
+     que ela não começou (por exemplo, PR antiga sem push após a configuração) → se o pedido de
+     merge autorizou o comentário, peça uma revisão manual uma vez:
      ```bash
      gh pr comment <N> --body "@kody start-review"
      ```
-     Numa rodada de correção (já houve revisão antes), acrescente na mesma linha o que
-     conferir, por exemplo `@kody start-review confira se as threads de <arquivo> foram
-     corrigidas`. A frase prioriza, não filtra; o escopo continua sendo os commits novos.
-     **Nunca** `@kody review --force`: revisa a PR inteira de novo (só com autorização).
-   - **Acompanhe com o monitor**, em segundo plano, logo depois do pedido (ou ao encontrar uma
-     revisão já a caminho). Ele mede o diff que o Kody vai revisar, estima o tempo pela faixa de
+     Se o usuário só perguntou se a PR está pronta, não comente: mostre que a automática não
+     iniciou e peça autorização para o fallback. **Nunca** `@kody review --force`: revisa a PR
+     inteira de novo (só com autorização).
+   - **Acompanhe com o monitor**, em segundo plano, logo depois do push (ou do pedido manual).
+     Passe o horário do push ou do pedido manual em `--since`. O monitor mede o diff que o Kody
+     vai revisar, estima o tempo pela faixa de
      tamanho e mostra o progresso **só na statusline** (`~/.claude/statusline/compose.cjs`), em
      duas linhas: tempo e ritmo contra a estimativa ("faltam ~6 min (até 17)") e a trilha das etapas
      ("✓ preparo › ● Generalist Agent › ○ publicação").
      Durante a revisão ele não escreve nada na sessão, para não interromper o trabalho: rode-o
      com o Bash em segundo plano (`run_in_background`), que avisa uma vez, quando ele sai.
      ```bash
-     python3 <base da skill>/scripts/kody_progress.py <N> --since <horário do pedido, ISO UTC>
+     python3 <base da skill>/scripts/kody_progress.py <N> --since <horário do push ou pedido, ISO UTC>
      ```
      Siga com outras tarefas enquanto ele roda; não consulte a saída nem repasse progresso.
      A única linha que ele imprime é a do fim (`[Kody #N] ✅ concluído em 11m30s · commit … ·
      …`): repasse essa. Cliente sem statusline (Antigravity): acrescente `--narrate`, que
      imprime as frases e um aviso de ritmo a cada 5 min. A análise do agente costuma levar de
      8 a 20 min; passar da estimativa não é travamento. Saída: `0` concluída (siga ao item 3);
-     `2` pulada e `1` erro → o Kody não revisou: bloqueia, mostre a mensagem e não peça de novo
-     em loop; `3` timeout (1 h); `4` `KODY_MONITOR_UNAVAILABLE` (sem `kodus`, sem login ou sem
-     acesso): siga sem o monitor, esperando o check do Kody sair de `pending` no head, como no CI.
+     `2` pulada → a revisão automática não revisou: com autorização, use o fallback manual uma
+     vez; `1` erro → bloqueia e mostre a mensagem; `3` timeout → confira os fatos e o histórico:
+     se nenhuma execução começou para este head, use o fallback manual uma vez se autorizado; se
+     já começou, espere e não duplique; `4` `KODY_MONITOR_UNAVAILABLE` (sem `kodus`, sem login
+     ou sem acesso): siga sem o monitor, esperando o check do Kody sair de `pending` no head, como no CI.
    - Confirme nos fatos que o check do Kody está `success` **no head** antes do item 3. O
      monitor escolhe a execução pelo horário (o commit revisado só aparece no fim), então os
      fatos continuam sendo a fonte de verdade. Check `skipped`/`neutral` ou resumo "BYOK
-     Configuration Required" → o Kody não revisou: bloqueia, diga isso ao usuário.
+     Configuration Required" → o Kody não revisou: peça `@kody start-review` uma vez, se
+     autorizado, e aguarde o resultado.
 3. **Threads em aberto:** o check verde **não** significa "sem problemas", só que a revisão
    terminou. Os achados ficam em threads inline: foi assim que a PR #151 entrou com 7
    comentários medium não lidos. `kody.unresolved` lista as threads não resolvidas, com
@@ -180,13 +193,14 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
 - **Todas as threads escolhidas num commit só**, sem mudança alheia a elas (refatoração,
   "já que estou aqui"). O que não é correção de thread vai noutra PR ou é revisado à parte.
 - **Um push só.** Corrigiu, rodou `pnpm quality`, pediu autorização de commit e de push
-  (`AGENTS.md` §0), empurrou uma vez. Push extra não dispara revisão (a automática está
-  desligada), mas cada pedido sim: junte tudo antes de pedir.
+  (`AGENTS.md` §0), empurrou uma vez. Cada push dispara uma nova revisão automática paga; junte
+  todas as correções antes de empurrar.
 - **Rebase junto.** Se a base andou (2.2), faça o rebase na mesma rodada, antes do push da
   correção. Rebase depois da revisão muda o head e pede outra rodada; em rebase com conflito o
   Kody pode não conseguir comparar com o diff anterior e revisar a PR inteira.
-- Depois do push, volte ao passo 1 (fatos novos) e peça a revisão já, como no item 2, com a
-  frase das threads corrigidas, em paralelo com o CI do head novo.
+- Depois do push, volte ao passo 1 (fatos novos) e espere a revisão automática, como no item 2,
+  em paralelo com o CI do head novo. Peça `@kody start-review` apenas se ela não começar ou
+  ficar pulada.
 
 ### 2.5 Conteúdo e deploy
 
