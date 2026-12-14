@@ -34,7 +34,7 @@ Mergeia uma PR depois de um pipeline de conferências feitas contra o **head atu
 | `skills/merge-pr/SKILL.md:69` | 2.1 estado e destino; `:80` 2.2 base atualizada (confia no `behind`, não no `merge_state`); `:96` 2.3 CI |
 | `skills/merge-pr/SKILL.md:110` | 2.4 Kody: esperar a revisão automática a cada push, em paralelo com o CI, acompanhar com o [[Monitor do Kody]], usar `@kody start-review` só como fallback e tratar as threads; rodada de correção em um push |
 | `skills/merge-pr/SKILL.md:212` | 2.5 conteúdo e deploy: migration antes do merge, `deploy-worker`, anti-drift com `drift_check.py commits` e `index --base origin/<base>` numa worktree no head |
-| `skills/merge-pr/SKILL.md:237` | `new_uncovered` lista arquivo sem nota e bloqueia o merge até a correção na branch da PR |
+| `skills/merge-pr/SKILL.md:241` | `new_uncovered` lista arquivo sem nota e bloqueia o merge até a correção na branch da PR (`covers`, ou `ignore_index_paths` por caminho exato com autorização) |
 | `skills/merge-pr/SKILL.md:271` | 4, merge com `gh pr merge --merge --match-head-commit`; `:281` 5, pós-merge; `:305` histórico de merges no vault |
 | `skills/merge-pr/scripts/pr_facts.py:43` | `main`: coleta só lendo e imprime JSON (`pr`, `default_branch`, `base_check`, `checks`, `kody`, `touches`) |
 | `pr_facts.py:62` | `behind` pela API `compare` do GitHub (sem checkout local) |
