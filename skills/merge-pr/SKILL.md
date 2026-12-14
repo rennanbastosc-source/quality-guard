@@ -232,21 +232,28 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
       test "$commits_status" -eq 0 && test "$index_status" -eq 0
     }
   ```
-  Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. Nota listada por
-  `commits` → pare e mostre ao usuário. Na saída padrão de `index`, cada linha
-  `arquivo novo sem nota: <caminho>` corresponde a um item de `new_uncovered`; pare e mostre
-  esses arquivos. Isso bloqueia o merge. Saída que não seja nenhuma dessas nem
-  "nenhuma nota a revisar"/`modo …` (status diferente de 0 sem as linhas, `timeout` com 124,
-  stderr, saída vazia, `drift_check.py` antigo sem `--base`) quer dizer que **a conferência não
-  rodou**: o merge fica bloqueado (falha fechada), mas não entre em rodada de correção. Diga ao
-  usuário qual comando falhou e com que saída, e só mergeie se ele aceitar explicitamente. O remédio é
-  cobrir cada arquivo em `covers` de uma nota de módulo existente ou nova (skills
-  `obsidian-full-sb:vault-indexacao` ou `vault-docs`), ou incluir no
-  `ignore_index_paths` do `.obsidian-vault.toml` se não precisar de nota. Corrija na branch
-  da PR, confira a prévia de `drift_check.py transport --to <worktree> --note <nota>` e
-  aplique a cópia com `--apply`; depois faça novo push e rode o ciclo de CI e Kody novamente. Não mergeie e abra
-  outra PR depois. Mergear assim mesmo só se o usuário aceitar explicitamente. Nesse caso,
-  registre no resumo que a PR seguinte de docs foi uma escolha.
+  Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. A última linha,
+  `commits_status=N index_status=N`, faz parte da saída esperada e diz como cada comando
+  terminou. Leia assim:
+  - status 0 nos dois, com "nenhuma nota a revisar" e `modo …` sem linhas `arquivo novo sem
+    nota:` → ok;
+  - nota listada por `commits` → pare e mostre ao usuário;
+  - cada linha `arquivo novo sem nota: <caminho>` do `index` é um item de `new_uncovered`:
+    pare e mostre esses arquivos. O remédio é cobrir cada arquivo em `covers` de uma nota de
+    módulo existente ou nova (skills `obsidian-full-sb:vault-indexacao` ou `vault-docs`).
+    `ignore_index_paths` só com o caminho exato do arquivo (nunca um padrão amplo), com
+    autorização explícita do usuário e a exceção registrada no corpo da PR;
+  - qualquer outra coisa (status 124 de timeout, status diferente de 0 sem as linhas acima,
+    stderr, saída vazia, `drift_check.py` antigo sem `--base`) quer dizer que **a conferência
+    não rodou**: o merge fica bloqueado (falha fechada), mas não entre em rodada de correção.
+    Diga ao usuário qual comando falhou, com o status e a saída, e só mergeie se ele aceitar
+    explicitamente.
+
+  Nota ou arquivo pendente se corrige na branch da PR: confira a prévia de
+  `drift_check.py transport --to <worktree> --note <nota>`, aplique a cópia com `--apply`,
+  faça novo push e rode o ciclo de CI e Kody novamente. Não mergeie para abrir outra PR
+  depois. Mergear assim mesmo só se o usuário aceitar explicitamente. Nesse caso, registre
+  no resumo que a PR seguinte de docs foi uma escolha.
 
 ## 3. Resumo antes do merge
 

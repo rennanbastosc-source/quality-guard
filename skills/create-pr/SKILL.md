@@ -182,8 +182,10 @@ Leia a saída assim (o gate falha fechado):
   Cubra o arquivo em `covers` de uma nota de módulo existente ou nova (skills
   `obsidian-full-sb:vault-indexacao` ou `vault-docs`), confira a prévia de
   `transport --to "$PWD" --note "<nota>"`, aplique a cópia com `--apply` e rode as
-  duas conferências de novo. Se o arquivo não precisa de nota, inclua-o em
-  `ignore_index_paths` no `.obsidian-vault.toml` desta branch e rode `index` de novo.
+  duas conferências de novo. Se o arquivo não precisa de nota, `ignore_index_paths` no
+  `.obsidian-vault.toml` desta branch só com o caminho exato do arquivo (nunca um padrão
+  amplo, que desligaria o gate nas PRs seguintes), com autorização explícita do usuário e a
+  exceção registrada no corpo da PR. Depois rode `index` de novo.
 - Qualquer outra saída (status diferente de 0 sem essas linhas, `timeout` com código
   124, stderr, saída vazia, `drift_check.py` antigo que não conhece `--base`) quer
   dizer que **a conferência não rodou**: não abra a PR como se estivesse limpa e não
