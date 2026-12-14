@@ -216,15 +216,32 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
   O `drift_check.py` vem do plugin **obsidian-full-sb** (dependência deste plugin): `<obsidian-full-sb>` é a raiz dele, dois níveis acima do diretório base de qualquer skill `obsidian-full-sb:*` (`<base da skill vault-docs>/../..`). Sem esse plugin instalado, diga ao usuário que a conferência de drift não rodou.
   ```bash
   git fetch -q origin <head> && W=$(mktemp -d) && git worktree add -q --detach "$W" <head_sha> \
-    && python3 <obsidian-full-sb>/scripts/drift_check.py commits --repo "$W" --range origin/<base>..<head_sha>; \
-    git worktree remove --force "$W"
+    && {
+      if python3 <obsidian-full-sb>/scripts/drift_check.py commits --repo "$W" --range origin/<base>..<head_sha>; then
+        commits_status=0
+      else
+        commits_status=$?
+      fi
+      if python3 <obsidian-full-sb>/scripts/drift_check.py index --repo "$W" --base origin/<base>; then
+        index_status=0
+      else
+        index_status=$?
+      fi
+      git worktree remove --force "$W"
+      test "$commits_status" -eq 0 && test "$index_status" -eq 0
+    }
   ```
-  Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. Nota listada → pare e
-  mostre ao usuário. O remédio é corrigir as notas **na branch da PR**, levando só as notas
-  dela com `drift_check.py transport --to <worktree> --apply` (novo push e novo ciclo de CI
-  e Kody), não mergear e abrir outra PR depois. Mergear assim mesmo só se o usuário
-  aceitar explicitamente. Nesse caso, registre no resumo que a PR seguinte de docs foi uma
-  escolha.
+  Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. Nota listada por
+  `commits` → pare e mostre ao usuário. Na saída padrão de `index`, cada linha
+  `arquivo novo sem nota: <caminho>` corresponde a um item de `new_uncovered`; pare e mostre
+  esses arquivos. Isso bloqueia o merge. O remédio é
+  cobrir cada arquivo em `covers` de uma nota de módulo existente ou nova (skills
+  `obsidian-full-sb:vault-indexacao` ou `vault-docs`), ou incluir no
+  `ignore_index_paths` do `.obsidian-vault.toml` se não precisar de nota. Corrija na branch
+  da PR, confira a prévia de `drift_check.py transport --to <worktree> --note <nota>` e
+  aplique a cópia com `--apply`; depois faça novo push e rode o ciclo de CI e Kody novamente. Não mergeie e abra
+  outra PR depois. Mergear assim mesmo só se o usuário aceitar explicitamente. Nesse caso,
+  registre no resumo que a PR seguinte de docs foi uma escolha.
 
 ## 3. Resumo antes do merge
 
