@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "create-pr"
-verified_against: "dc771a6"
+verified_against: "655de15"
 covers:
   - "skills/create-pr/**"
 tags:
@@ -30,10 +30,10 @@ Abre ou atualiza o Pull Request da branch atual com as checagens do repo e um co
 | `skills/create-pr/SKILL.md:82` | seção 1, commit em conventional commit PT-BR e rebase em `origin/main` antes das checagens |
 | `skills/create-pr/SKILL.md:97` | seção 2, checagens que bloqueiam: [[Skill quality-guard]] e entrypoint, migration, contrato API ↔ dashboard, anti-drift do vault, achados fora do escopo |
 | `skills/create-pr/SKILL.md:171` | gate de indexação da PR: `timeout 300 … index --base origin/<base>`; `new_uncovered` bloqueia arquivos novos sem nota, e saída não reconhecida é conferência que não rodou |
-| `skills/create-pr/SKILL.md:228` | seção 3, contexto para o corpo |
-| `skills/create-pr/SKILL.md:263` | seção 4, push e PR: corpo em arquivo novo no scratchpad, `--body-file`, labels só existentes, template do corpo |
-| `skills/create-pr/SKILL.md:362` | atualizar o corpo de um PR sem apagar blocos de bot |
-| `skills/create-pr/SKILL.md:387` | resumo final ao usuário |
+| `skills/create-pr/SKILL.md:225` | seção 3, contexto para o corpo |
+| `skills/create-pr/SKILL.md:260` | seção 4, push e PR: corpo em arquivo novo no scratchpad, `--body-file`, labels só existentes, template do corpo |
+| `skills/create-pr/SKILL.md:359` | atualizar o corpo de um PR sem apagar blocos de bot |
+| `skills/create-pr/SKILL.md:384` | resumo final ao usuário |
 
 Evals: `fix-fsm-migration-atualiza-pr` (atualiza PR existente, preserva bloco de bot, avisa migration), `rota-cupom-com-issue` (`Refs` em vez de `Closes` quando um critério não tem prova), `tela-dashboard-com-lacunas` (declara o que não foi feito, sem marcador de rascunho).
 
