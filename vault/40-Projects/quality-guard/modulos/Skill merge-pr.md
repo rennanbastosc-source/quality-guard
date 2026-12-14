@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "merge-pr"
-verified_against: "9bb68d9"
+verified_against: "dfff72b"
 covers:
   - "skills/merge-pr/SKILL.md"
   - "skills/merge-pr/evals/**"
@@ -33,8 +33,9 @@ Mergeia uma PR depois de um pipeline de conferências feitas contra o **head atu
 | `skills/merge-pr/SKILL.md:56` | tabela "Projetos": CI, Kody, migration/deploy e vault de cada repo atendido |
 | `skills/merge-pr/SKILL.md:69` | 2.1 estado e destino; `:80` 2.2 base atualizada (confia no `behind`, não no `merge_state`); `:96` 2.3 CI |
 | `skills/merge-pr/SKILL.md:110` | 2.4 Kody: esperar a revisão automática a cada push, em paralelo com o CI, acompanhar com o [[Monitor do Kody]], usar `@kody start-review` só como fallback e tratar as threads; rodada de correção em um push |
-| `skills/merge-pr/SKILL.md:203` | 2.5 conteúdo e deploy: migration antes do merge, `deploy-worker`, anti-drift com `drift_check.py commits` numa worktree no head |
-| `skills/merge-pr/SKILL.md:240` | 4, merge com `gh pr merge --merge --match-head-commit`; `:250` 5, pós-merge; `:274` histórico de merges no vault |
+| `skills/merge-pr/SKILL.md:212` | 2.5 conteúdo e deploy: migration antes do merge, `deploy-worker`, anti-drift com `drift_check.py commits` e `index --base origin/<base>` numa worktree no head |
+| `skills/merge-pr/SKILL.md:243` | `new_uncovered` lista arquivo sem nota e bloqueia o merge até a correção na branch da PR (`covers`, ou `ignore_index_paths` por caminho exato com autorização) |
+| `skills/merge-pr/SKILL.md:273` | 4, merge com `gh pr merge --merge --match-head-commit`; `:283` 5, pós-merge; `:307` histórico de merges no vault |
 | `skills/merge-pr/scripts/pr_facts.py:43` | `main`: coleta só lendo e imprime JSON (`pr`, `default_branch`, `base_check`, `checks`, `kody`, `touches`) |
 | `pr_facts.py:62` | `behind` pela API `compare` do GitHub (sem checkout local) |
 | `pr_facts.py:87` | threads de revisão por GraphQL, com severidade tirada do badge (`SEVERITY_RE`) e `on_head` |
@@ -53,6 +54,7 @@ Fatos → 2.1 a 2.2 → espera a revisão automática no head em paralelo com CI
 - Check verde do Kody não é "sem problemas": as threads em aberto bloqueiam até o usuário decidir.
 - O repo não tem branch protection: o GitHub mostra `CLEAN` com a branch atrás.
 - `pr_facts.py` só lê; o único efeito é o `git fetch`.
+- A conferência do vault roda no tree de `head_sha`: `commits` verifica notas existentes e `index --base origin/<base>` bloqueia arquivo novo sem nota, as duas com `timeout 300`. A linha final `commits_status=N index_status=N` é parte da saída esperada; saída não reconhecida é conferência que não rodou: bloqueia o merge e vai para o usuário, sem rodada de correção. Exceção em `ignore_index_paths` só pelo caminho exato, com autorização do usuário.
 - Scripts chamados por `<base da skill>/scripts/`, nunca por caminho fixo (learning do trail "As skills do plugin chamam seus scripts por marcador de caminho").
 
 ## Relacionados

@@ -62,7 +62,8 @@ custa mais caro na revisão do que um que admite o buraco.
 ```bash
 git branch --show-current
 git status --short
-gh pr view --json number,url,state,body 2>/dev/null   # já existe PR desta branch?
+gh pr view --json number,url,state,body,baseRefName 2>/dev/null   # já existe PR desta branch?
+gh repo view --json defaultBranchRef -q .defaultBranchRef.name 2>/dev/null # se ainda não há PR
 git worktree list
 ls .github/PULL_REQUEST_TEMPLATE.md 2>/dev/null       # hoje não existe; se aparecer, o corpo segue ele
 ```
@@ -166,12 +167,38 @@ da própria branch):
 O `drift_check.py` vem do plugin **obsidian-full-sb** (dependência deste plugin): `<obsidian-full-sb>` é a raiz dele, dois níveis acima do diretório base de qualquer skill `obsidian-full-sb:*` (`<base da skill vault-docs>/../..`). Sem esse plugin instalado, diga ao usuário que a conferência de drift não rodou.
 
 ```bash
-python3 <obsidian-full-sb>/scripts/drift_check.py commits --range origin/main..HEAD
+timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py commits --range origin/<base>..HEAD
+timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py index --base origin/<base>
 ```
 
-Saída diferente de "nenhuma nota a revisar" **bloqueia a PR**. Trate cada nota
-pela skill `obsidian-full-sb:vault-docs`: edite pelo MCP, leve só as notas desta
-branch para a worktree e commite, depois rode o script de novo:
+`<base>` é o `baseRefName` da PR existente; numa PR nova, use a branch padrão
+do repositório. Os dois comandos usam a mesma base e rodam na worktree da branch.
+Leia a saída assim (o gate falha fechado):
+
+- `commits`: "nenhuma nota a revisar" → ok; linhas `- [[nota]]` → **bloqueia a PR**
+  até as notas serem corrigidas.
+- `index`: linha `modo …` sem nenhuma `arquivo novo sem nota: <caminho>` → ok; cada
+  linha `arquivo novo sem nota:` é um item de `new_uncovered` e **bloqueia a PR**.
+  Cubra o arquivo em `covers` de uma nota de módulo existente ou nova (skills
+  `obsidian-full-sb:vault-indexacao` ou `vault-docs`), confira a prévia de
+  `transport --to "$PWD" --note "<nota>"`, aplique a cópia com `--apply` e rode as
+  duas conferências de novo. Se o arquivo não precisa de nota, `ignore_index_paths` no
+  `.obsidian-vault.toml` desta branch só com o caminho exato do arquivo (nunca um padrão
+  amplo, que desligaria o gate nas PRs seguintes), com autorização explícita do usuário e a
+  exceção registrada no corpo da PR. Depois rode `index` de novo.
+- Qualquer outra saída (status diferente de 0 sem essas linhas, `timeout` com código
+  124, stderr, saída vazia, `drift_check.py` antigo que não conhece `--base`) quer
+  dizer que **a conferência não rodou**: não abra a PR como se estivesse limpa e não
+  mexa em notas. Pare e diga ao usuário qual comando falhou, com o status e a saída.
+
+Sem essa checagem, a nota seria criada depois do merge no checkout principal e
+arrastada pela PR seguinte. Na versão do plugin `obsidian-full-sb` com esse gate,
+o hook `pre-push` bloqueia arquivo novo sem nota; esta skill antecipa o bloqueio no
+fluxo da PR.
+
+Para as notas apontadas por `commits`, siga `obsidian-full-sb:vault-docs`: edite
+pelo MCP, leve só as notas desta branch para a worktree e rode as conferências
+de novo:
 
 ```bash
 python3 <obsidian-full-sb>/scripts/drift_check.py transport --to "$PWD"          # prévia
