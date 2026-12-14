@@ -167,15 +167,23 @@ da própria branch):
 O `drift_check.py` vem do plugin **obsidian-full-sb** (dependência deste plugin): `<obsidian-full-sb>` é a raiz dele, dois níveis acima do diretório base de qualquer skill `obsidian-full-sb:*` (`<base da skill vault-docs>/../..`). Sem esse plugin instalado, diga ao usuário que a conferência de drift não rodou.
 
 ```bash
-python3 <obsidian-full-sb>/scripts/drift_check.py commits --range origin/main..HEAD
-python3 <obsidian-full-sb>/scripts/drift_check.py index --base origin/<base>
+timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py commits --range origin/<base>..HEAD
+timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py index --base origin/<base>
 ```
 
 `<base>` é o `baseRefName` da PR existente; numa PR nova, use a branch padrão
-do repositório. Rode os dois comandos na worktree da branch. Saída diferente de
-"nenhuma nota a revisar" em `commits` **bloqueia a PR**. Na saída padrão de
-`index`, cada linha `arquivo novo sem nota: <caminho>` corresponde a um item de
-`new_uncovered`; qualquer item também **bloqueia a PR**. Cubra o arquivo em
+do repositório. Os dois comandos usam a mesma base e rodam na worktree da branch.
+Leia a saída assim (o gate falha fechado):
+
+- `commits`: "nenhuma nota a revisar" → ok; linhas `- [[nota]]` → **bloqueia a PR**
+  até as notas serem corrigidas.
+- `index`: linha `modo …` sem nenhuma `arquivo novo sem nota: <caminho>` → ok; cada
+  linha `arquivo novo sem nota:` é um item de `new_uncovered` e **bloqueia a PR**.
+- Qualquer outra saída (status diferente de 0 sem essas linhas, `timeout` com código
+  124, stderr, saída vazia, `drift_check.py` antigo que não conhece `--base`) quer
+  dizer que **a conferência não rodou**: não abra a PR como se estivesse limpa e não
+  tente "corrigir" notas às cegas. Pare e diga ao usuário qual comando falhou e
+  com que saída. Cubra o arquivo em
 `covers` de uma nota de
 módulo existente ou nova (skills `obsidian-full-sb:vault-indexacao` ou
 `vault-docs`), confira a prévia de `transport --to "$PWD" --note "<nota>"`,

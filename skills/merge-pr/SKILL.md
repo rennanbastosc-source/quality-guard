@@ -217,12 +217,12 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
   ```bash
   git fetch -q origin <head> && W=$(mktemp -d) && git worktree add -q --detach "$W" <head_sha> \
     && {
-      if python3 <obsidian-full-sb>/scripts/drift_check.py commits --repo "$W" --range origin/<base>..<head_sha>; then
+      if timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py commits --repo "$W" --range origin/<base>..<head_sha>; then
         commits_status=0
       else
         commits_status=$?
       fi
-      if python3 <obsidian-full-sb>/scripts/drift_check.py index --repo "$W" --base origin/<base>; then
+      if timeout 300 python3 <obsidian-full-sb>/scripts/drift_check.py index --repo "$W" --base origin/<base>; then
         index_status=0
       else
         index_status=$?
@@ -234,7 +234,11 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
   Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. Nota listada por
   `commits` → pare e mostre ao usuário. Na saída padrão de `index`, cada linha
   `arquivo novo sem nota: <caminho>` corresponde a um item de `new_uncovered`; pare e mostre
-  esses arquivos. Isso bloqueia o merge. O remédio é
+  esses arquivos. Isso bloqueia o merge. Saída que não seja nenhuma dessas nem
+  "nenhuma nota a revisar"/`modo …` (status diferente de 0 sem as linhas, `timeout` com 124,
+  stderr, saída vazia, `drift_check.py` antigo sem `--base`) quer dizer que **a conferência não
+  rodou**: o merge fica bloqueado (falha fechada), mas não entre em rodada de correção. Diga ao
+  usuário qual comando falhou e com que saída, e só mergeie se ele aceitar explicitamente. O remédio é
   cobrir cada arquivo em `covers` de uma nota de módulo existente ou nova (skills
   `obsidian-full-sb:vault-indexacao` ou `vault-docs`), ou incluir no
   `ignore_index_paths` do `.obsidian-vault.toml` se não precisar de nota. Corrija na branch
