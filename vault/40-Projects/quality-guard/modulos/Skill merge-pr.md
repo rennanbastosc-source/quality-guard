@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "merge-pr"
-verified_against: "655de15"
+verified_against: "5c51f8e"
 covers:
   - "skills/merge-pr/SKILL.md"
   - "skills/merge-pr/evals/**"
@@ -35,7 +35,7 @@ Mergeia uma PR depois de um pipeline de conferências feitas contra o **head atu
 | `skills/merge-pr/SKILL.md:110` | 2.4 Kody: esperar a revisão automática a cada push, em paralelo com o CI, acompanhar com o [[Monitor do Kody]], usar `@kody start-review` só como fallback e tratar as threads; rodada de correção em um push |
 | `skills/merge-pr/SKILL.md:212` | 2.5 conteúdo e deploy: migration antes do merge, `deploy-worker`, anti-drift com `drift_check.py commits` e `index --base origin/<base>` numa worktree no head |
 | `skills/merge-pr/SKILL.md:237` | `new_uncovered` lista arquivo sem nota e bloqueia o merge até a correção na branch da PR |
-| `skills/merge-pr/SKILL.md:264` | 4, merge com `gh pr merge --merge --match-head-commit`; `:274` 5, pós-merge; `:298` histórico de merges no vault |
+| `skills/merge-pr/SKILL.md:271` | 4, merge com `gh pr merge --merge --match-head-commit`; `:281` 5, pós-merge; `:305` histórico de merges no vault |
 | `skills/merge-pr/scripts/pr_facts.py:43` | `main`: coleta só lendo e imprime JSON (`pr`, `default_branch`, `base_check`, `checks`, `kody`, `touches`) |
 | `pr_facts.py:62` | `behind` pela API `compare` do GitHub (sem checkout local) |
 | `pr_facts.py:87` | threads de revisão por GraphQL, com severidade tirada do badge (`SEVERITY_RE`) e `on_head` |
@@ -54,7 +54,7 @@ Fatos → 2.1 a 2.2 → espera a revisão automática no head em paralelo com CI
 - Check verde do Kody não é "sem problemas": as threads em aberto bloqueiam até o usuário decidir.
 - O repo não tem branch protection: o GitHub mostra `CLEAN` com a branch atrás.
 - `pr_facts.py` só lê; o único efeito é o `git fetch`.
-- A conferência do vault roda no tree de `head_sha`: `commits` verifica notas existentes e `index --base origin/<base>` bloqueia arquivo novo sem nota, as duas com `timeout 300`. Saída não reconhecida é conferência que não rodou: bloqueia o merge e vai para o usuário, sem rodada de correção.
+- A conferência do vault roda no tree de `head_sha`: `commits` verifica notas existentes e `index --base origin/<base>` bloqueia arquivo novo sem nota, as duas com `timeout 300`. A linha final `commits_status=N index_status=N` é parte da saída esperada; saída não reconhecida é conferência que não rodou: bloqueia o merge e vai para o usuário, sem rodada de correção. Exceção em `ignore_index_paths` só pelo caminho exato, com autorização do usuário.
 - Scripts chamados por `<base da skill>/scripts/`, nunca por caminho fixo (learning do trail "As skills do plugin chamam seus scripts por marcador de caminho").
 
 ## Relacionados
