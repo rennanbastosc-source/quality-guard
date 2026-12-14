@@ -232,7 +232,9 @@ correção. A revisão incremental cobre **tudo** o que entrou desde a última r
       test "$commits_status" -eq 0 && test "$index_status" -eq 0
     }
   ```
-  Se a worktree da PR existir e estiver limpa no `head_sha`, rode nela. A última linha,
+  Se a worktree da PR existir e estiver limpa no `head_sha`, rode o mesmo bloco nela: `W` é o
+  caminho dessa worktree, sem `git worktree add` nem `git worktree remove`, e o `echo` do
+  status continua. A última linha,
   `commits_status=N index_status=N`, faz parte da saída esperada e diz como cada comando
   terminou. Leia assim:
   - status 0 nos dois, com "nenhuma nota a revisar" e `modo …` sem linhas `arquivo novo sem
