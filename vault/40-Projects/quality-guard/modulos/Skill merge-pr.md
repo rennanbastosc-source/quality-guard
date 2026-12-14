@@ -5,7 +5,7 @@ updated: 2026-12-13
 status: active
 project: "quality-guard"
 module: "merge-pr"
-verified_against: "aa16785"
+verified_against: "9bb68d9"
 covers:
   - "skills/merge-pr/SKILL.md"
   - "skills/merge-pr/evals/**"
